@@ -4,7 +4,7 @@
 - Packet Tracer files **cannot be merged**. Only one person edits `pkt/ccna02-master.pkt` at a time.
 - Everyone else builds in a personal copy (`pkt/sandbox-<name>.pkt` — ignored by git) and hands
   changes to the PM for integration.
-- Before editing the master, post **"🔒 master checked out"** in the team channel. Post **"🔓 released"** when done.
+- Before editing the master, post **"master checked out"** in the team channel. Post **"released"** when done.
 - **Commit the .pkt at the end of every working session.** A broadcast storm should cost a rollback, not a rebuild.
 - **Pull before you start, push when you finish.** Always.
 
