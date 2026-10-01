@@ -11,7 +11,7 @@ deliberately, predicted in advance, and proven by failure testing.
 | Name | Role | GitHub |
 |---|---|---|
 | Adam | Project Manager & Spanning Tree Owner | https://github.com/Adam-H-Soto |
-| | EtherChannel & Trunking Lead | |
+| Prabhjot | EtherChannel & Trunking Lead | https://github.com/ps2253 |
 | | First-Hop Redundancy Lead | |
 | | Access Protection & Documentation Lead | |
 | | Test & QA Lead | |
