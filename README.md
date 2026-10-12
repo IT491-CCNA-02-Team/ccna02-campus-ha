@@ -1,37 +1,31 @@
-# CCNA-02 — High-Availability Campus Access Layer
+# CCNA-02: High-Availability Campus Network
 
-NJIT YWCC Capstone · Fall 2026 · Cisco / Network Engineering Track
-**Sponsor:** Richard Thompson · **Project Manager:** Adam
+NJIT Capstone, Fall 2026, Cisco Track. We're building a campus network in Packet Tracer where every backup link is planned on purpose, and proving it recovers on its own when something breaks.
 
-Rapid PVST+ engineering, EtherChannel aggregation (LACP, PAgP, Layer 3), and HSRP first-hop
-redundancy, built and validated in Cisco Packet Tracer. Every redundancy decision is made
-deliberately, predicted in advance, and proven by failure testing.
+Sponsor: Richard Thompson · PM: Adam Soto
 
 ## Team
 | Name | Role | GitHub |
 |---|---|---|
-| Adam | Project Manager & Spanning Tree Owner | https://github.com/Adam-H-Soto |
-| Prabhjot | EtherChannel & Trunking Lead | https://github.com/ps2253 |
-| | First-Hop Redundancy Lead | |
-| | Access Protection & Documentation Lead | |
-| | Test & QA Lead | |
+| Adam Soto | Project Manager & Spanning Tree | Adam-H-Soto |
+| Prabhjot Singh | EtherChannel & Trunking | ps2253 |
+| Marco Chanalata | First-Hop Redundancy (HSRP) | marcochanalata |
+| Kevin Patel | Access Protection & Documentation | KevinPatel483 |
+| Joshua Ciffer | Test & QA | joshua-ciffer |
 
-Full role descriptions: [`docs/roles.md`](docs/roles.md)
+## What's where
+| Location | What goes here |
+|---|---|
+| `High-Availability Campus.pkt` | The network itself |
+| `design/` | Our plans: root table, predictions, port map, naming, test plan |
+| `configs/` | A text copy of each switch's settings |
+| `diagrams/` | Pictures of the network |
+| `evidence/` | Screenshots proving each test passed |
 
-## Links
-- Team Google Drive (drafts, reports, slides, recordings): _paste link_
-- Packet Tracer version used by all members: **_fill in at kickoff_**
-
-## Repo layout
-| Folder | What goes here | Custodian |
-|---|---|---|
-| `pkt/` | Master `.pkt` file — one editor at a time (see CONTRIBUTING.md) | PM |
-| `configs/` | Exported running-configs, one annotated `.txt` per device | Docs lead |
-| `diagrams/` | Physical diagram + one logical diagram per VLAN | Docs lead |
-| `docs/design/` | Root/HSRP table (source of truth), predictions, naming convention | PM |
-| `docs/testing/` | Appendix F test plan and results | QA lead |
-| `evidence/T-xx/` | CLI captures for each acceptance test | QA lead |
-| `docs/meeting-notes/` | Agendas, minutes, attendance log | PM |
-| `reports/` | Final exported versions of reports and slides | PM |
-
-Final deliverables (D1–D9) are listed in [`docs/deliverables.md`](docs/deliverables.md).
+## Rules
+1. **Pull before you start, push when you finish.**
+2. **One person edits the .pkt at a time.** Post in Discord when you start and when you're done. Packet Tracer files can't be merged.
+3. **Work on your own branch,** then open a pull request. Once it's reviewed, it goes into `main`.
+4. **Commit at the end of every session,** so a mistake costs a rollback, not a rebuild.
+5. **If you change a setting in the .pkt, update `design/root-hsrp-table.md` too.** That table is our source of truth.
+6. **Commit messages:** `[area] what you did`, e.g. `[stp] set root priorities on DIST-1`
