@@ -1,7 +1,6 @@
 # Root & HSRP Assignment Table — SOURCE OF TRUTH
 
-Status: **STP design complete (Adam, Oct 10, 2026) · HSRP columns pending (Marco, Oct 13, 2026) · awaiting sponsor approval**
-Any change here must be committed before (or with) the matching change in the .pkt.
+Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco, Oct 13, 2026). Awaiting sponsor approval.**
 
 ## Spanning tree priorities (Rapid PVST+)
 
