@@ -1,7 +1,6 @@
 # Root & HSRP Assignment Table — SOURCE OF TRUTH
 
-Status: **STP design complete (Adam, Oct 10, 2026) · HSRP columns pending (Marco) · awaiting sponsor approval**
-Any change here must be committed before (or with) the matching change in the .pkt.
+Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco, Oct 13, 2026). Awaiting sponsor approval.**
 
 ## Spanning tree priorities (Rapid PVST+)
 
@@ -19,17 +18,26 @@ Any change here must be committed before (or with) the matching change in the .p
 - Rule: **no root election is ever decided by MAC address.** Every role has its own priority.
 - `show spanning-tree` displays priority + VLAN number (e.g. 20480 on VLAN 10 shows as 20490).
 
-## HSRP (to be completed by the First-Hop Redundancy Lead)
+## HSRP
 
 | VLAN | HSRP active (= STP root) | Group | Virtual IP | Active priority | Standby priority | Preempt | Tracked interface / decrement |
 |---|---|---|---|---|---|---|---|
-| 10 | DIST-1 | | | | | | |
-| 20 | DIST-2 | | | | | | |
-| 30 | DIST-1 | | | | | | |
-| 40 | DIST-2 | | | | | | |
-| 99 | DIST-1 | | | | | | |
+| 10 | DIST-1 |10|172.16.10.1| 110 | 100 | Yes | Gi0/1 / 20 |
+| 20 | DIST-2 |20|172.16.20.1| 110 | 100 | Yes | Gi0/1 / 20 |
+| 30 | DIST-1 |30|172.16.30.1| 110 | 100 | Yes | Gi0/1 / 20 |
+| 40 | DIST-2 |40|172.16.40.1| 110 | 100 | Yes | Gi0/1 / 20 |
+| 99 | DIST-1 |99|172.16.99.1| 110 | 100 | Yes | Gi0/1 / 20 |
 
 **Rule:** the HSRP active router must equal the STP primary root for every VLAN in the final configuration. VLAN 999 carries no traffic and has no HSRP group.
+
+**Real interface IPs:** DIST-1 uses .2 and DIST-2 uses .3 in every VLAN subnet (for example 172.16.10.2 and 172.16.10.3). The .1 address is the shared virtual gateway.
+
+**Router uplinks (tracked interfaces):**
+
+| Link | Subnet | Distribution side | Router side |
+|---|---|---|---|
+| DIST-1 to router | 172.16.255.0/30 | Gi0/1 = .1 | Gig0/0/0 = .2 |
+| DIST-2 to router | 172.16.255.4/30 | Gi0/1 = .5 | Gig0/0/1 = .6 |
 
 ## VLAN placement
 
