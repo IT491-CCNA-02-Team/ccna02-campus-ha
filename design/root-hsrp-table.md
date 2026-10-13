@@ -1,0 +1,52 @@
+# Root & HSRP Assignment Table — SOURCE OF TRUTH
+
+Status: **STP design complete (Adam, Oct 10, 2026) · HSRP columns pending (Marco) · awaiting sponsor approval**
+Any change here must be committed before (or with) the matching change in the .pkt.
+
+## Spanning tree priorities (Rapid PVST+)
+
+| VLAN | Name | Subnet | STP primary | Priority | STP secondary | Priority |
+|---|---|---|---|---|---|---|
+| 10 | FACULTY | 172.16.10.0/24 | DIST-1 | 20480 | DIST-2 | 24576 |
+| 20 | STUDENT-LAB | 172.16.20.0/24 | DIST-2 | 20480 | DIST-1 | 24576 |
+| 30 | ADMIN | 172.16.30.0/24 | DIST-1 | 20480 | DIST-2 | 24576 |
+| 40 | LIBRARY | 172.16.40.0/24 | DIST-2 | 20480 | DIST-1 | 24576 |
+| 99 | MGMT | 172.16.99.0/24 | DIST-1 | 20480 | DIST-2 | 24576 |
+| 999 | NATIVE-UNUSED | — | DIST-1 | 20480 | DIST-2 | 24576 |
+
+- Access switches (ACC-1 to ACC-4) stay at the default **32768** and can never win.
+- **28672 is reserved** for a future tertiary root (Appendix H stretch goal: third distribution switch).
+- Rule: **no root election is ever decided by MAC address.** Every role has its own priority.
+- `show spanning-tree` displays priority + VLAN number (e.g. 20480 on VLAN 10 shows as 20490).
+
+## HSRP (to be completed by the First-Hop Redundancy Lead)
+
+| VLAN | HSRP active (= STP root) | Group | Virtual IP | Active priority | Standby priority | Preempt | Tracked interface / decrement |
+|---|---|---|---|---|---|---|---|
+| 10 | DIST-1 | | | | | | |
+| 20 | DIST-2 | | | | | | |
+| 30 | DIST-1 | | | | | | |
+| 40 | DIST-2 | | | | | | |
+| 99 | DIST-1 | | | | | | |
+
+**Rule:** the HSRP active router must equal the STP primary root for every VLAN in the final configuration. VLAN 999 carries no traffic and has no HSRP group.
+
+## VLAN placement
+
+| Access switch | VLANs | Server |
+|---|---|---|
+| ACC-1 | 10, 20 | Server-1 (VLAN 10) |
+| ACC-2 | 10, 30 | — |
+| ACC-3 | 30, 40 | — |
+| ACC-4 | 20, 40 | Server-2 (VLAN 40) |
+
+VLANs 99 and 999 are on all four access switches. Each department VLAN spans two access switches so that every VLAN forms a loop (the DIST-1 ↔ DIST-2 link is Layer 3 and invisible to spanning tree).
+
+## Trunk allowed-VLAN lists
+
+| Trunks to | Allowed VLANs | Native |
+|---|---|---|
+| ACC-1 | 10, 20, 99, 999 | 999 |
+| ACC-2 | 10, 30, 99, 999 | 999 |
+| ACC-3 (incl. Po13) | 30, 40, 99, 999 | 999 |
+| ACC-4 (incl. Po24) | 20, 40, 99, 999 | 999 |
