@@ -1,4 +1,4 @@
-# Naming Convention (DRAFT — adopt at kickoff 9/29)
+# Naming Convention - Final
 
 ## Devices
 | Name | Device | Role |
@@ -13,9 +13,9 @@
 ## Port-channels (number = link)
 | Po | Link | Type |
 |---|---|---|
-| Po1 | DIST-1 ↔ DIST-2 | Layer 3 EtherChannel |
-| Po11–Po14 | DIST-1 ↔ ACC-1…ACC-4 | L2 (LACP unless noted) |
-| Po21–Po24 | DIST-2 ↔ ACC-1…ACC-4 | L2 (LACP unless noted; ≥1 PAgP) |
+| Po1 | DIST-1 ↔ DIST-2 | Layer 3 (LACP) |
+| Po13 | DIST-1 ↔ ACC-3 | Layer 2 (LACP) |
+| Po24 | DIST-2 ↔ ACC-4 | Layer 2 (PAgP) |
 
 ## Interface descriptions
 `TO-<neighbor>_<Po or port>`, e.g. `TO-DIST-1_Po11`, `TO-PC-V10-01`, `TO-R-EDGE_UPLINK`
@@ -30,6 +30,13 @@
 | 99 | MGMT |
 | 999 | NATIVE-UNUSED |
 
-## Proposed uplink cabling (keeps STP costs symmetric)
-Every access switch: Fa0/21–22 → DIST-1, Fa0/23–24 → DIST-2 (all FastEthernet).
-The 2960 has only two Gigabit ports; mixing Gig and Fast uplinks would skew STP path costs.
+## Uplink Cabling (Confirmed October 10, 2026)
+
+The access switches use FastEthernet connections to the distribution switches.
+
+- ACC-1: Fa0/1 to DIST-1, Fa0/2 to DIST-2.
+- ACC-2: Fa0/1 to DIST-1, Fa0/2 to DIST-2.
+- ACC-3: Fa0/1 and Fa0/2 to DIST-1, Fa0/3 to DIST-2.
+- ACC-4: Fa0/1 to DIST-1, Fa0/2 and Fa0/3 to DIST-2.
+
+See design/port-map.md for the exact distribution-side ports.
