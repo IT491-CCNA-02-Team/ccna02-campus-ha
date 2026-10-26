@@ -1,6 +1,6 @@
 # Root & HSRP Assignment Table — SOURCE OF TRUTH
 
-Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco, Oct 13, 2026). Awaiting sponsor approval.**
+Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco, Oct 13, 2026). Approved by the sponsor with the signed scope. STP priorities configured and verified Oct 26, 2026 (US-03).**
 
 ## Spanning tree priorities (Rapid PVST+)
 

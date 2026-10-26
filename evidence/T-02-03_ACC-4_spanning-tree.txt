@@ -1,0 +1,80 @@
+ACC-4 spanning tree, captured Oct 26, 2026 by Adam Soto (after the VLAN 99 link fix)
+Configurer's check by Adam. Independent QA check (re-run and sign-off in design/test-plan.md): pending, Joshua Ciffer.
+
+ACC-4#show interfaces trunk
+Port        Mode         Encapsulation  Status        Native vlan
+Fa0/1       on           802.1q         trunking      999
+Fa0/2       on           802.1q         trunking      999
+Fa0/3       on           802.1q         trunking      999
+
+Port        Vlans allowed on trunk
+Fa0/1       20,40,99,999
+Fa0/2       20,40,99,999
+Fa0/3       20,40,99,999
+
+Port        Vlans allowed and active in management domain
+Fa0/1       20,40,99,999
+Fa0/2       20,40,99,999
+Fa0/3       20,40,99,999
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Fa0/1       20,40,99,999
+Fa0/2       20,40,99,999
+Fa0/3       99,999
+
+ACC-4#show spanning-tree
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        2(FastEthernet0/2)
+  Bridge ID  Priority    32788  (priority 32768 sys-id-ext 20)
+             Address     00D0.5877.51C9
+Interface        Role Sts Cost      Prio.Nbr Type
+Fa0/2            Root FWD 19        128.2    P2p
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/3            Altn BLK 19        128.3    P2p
+Fa0/11           Desg FWD 19        128.11   P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        2(FastEthernet0/2)
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     00D0.5877.51C9
+Interface        Role Sts Cost      Prio.Nbr Type
+Fa0/13           Desg FWD 19        128.13   P2p
+Fa0/2            Root FWD 19        128.2    P2p
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/3            Altn BLK 19        128.3    P2p
+Fa0/10           Desg FWD 19        128.10   P2p
+
+VLAN0099
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20579
+             Address     0001.C765.9561
+             Cost        19
+             Port        1(FastEthernet0/1)
+  Bridge ID  Priority    32867  (priority 32768 sys-id-ext 99)
+             Address     00D0.5877.51C9
+Interface        Role Sts Cost      Prio.Nbr Type
+Fa0/2            Desg FWD 19        128.2    P2p
+Fa0/1            Root FWD 19        128.1    P2p
+Fa0/3            Desg FWD 19        128.3    P2p
+
+VLAN0999
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    21479
+             Address     0001.C765.9561
+             Cost        19
+             Port        1(FastEthernet0/1)
+  Bridge ID  Priority    33767  (priority 32768 sys-id-ext 999)
+             Address     00D0.5877.51C9
+Interface        Role Sts Cost      Prio.Nbr Type
+Fa0/2            Desg FWD 19        128.2    P2p
+Fa0/1            Root FWD 19        128.1    P2p
+Fa0/3            Desg FWD 19        128.3    P2p

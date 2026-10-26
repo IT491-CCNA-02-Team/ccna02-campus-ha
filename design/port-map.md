@@ -17,4 +17,4 @@ Switch-to-switch links are FastEthernet. Router uplinks are Gigabit.
 | DIST-1 to router | - | DIST-1 Gi0/1 | Router Gig0/0/0, routed uplink, HSRP tracked |
 | DIST-2 to router | - | DIST-2 Gi0/1 | Router Gig0/0/1, routed uplink, HSRP tracked |
 
-Hostnames are not yet set (CDP shows every device as "Switch"); they will follow the naming convention in Sprint 2.
+Hostnames were set during the Sprint 2 base build and follow design/naming-convention.md.
