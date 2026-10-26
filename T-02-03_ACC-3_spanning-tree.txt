@@ -1,0 +1,86 @@
+ACC-3 spanning tree, captured Oct 26, 2026 by Adam Soto
+Result: PASS. All VLANs match design/blocked-port-predictions.md.
+Fa0/2 is Altn BLK in VLANs 30, 99 and 999 as predicted: Fa0/1 and Fa0/2 are parallel links to DIST-1 with equal
+cost and the same neighbor bridge, so the tie is broken by the neighbor port ID (DIST-1 Fa0/6 128.6 beats Fa0/7 128.7).
+This block is expected to disappear once Fa0/1 and Fa0/2 are bundled into Po13 (LACP).
+Configurer's check by Adam. Independent QA check (re-run and sign-off in design/test-plan.md): pending, Joshua Ciffer.
+
+ACC-3>show spanning-tree
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        19
+             Port        1(FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798  (priority 32768 sys-id-ext 30)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/2            Altn BLK 19        128.2    P2p
+Fa0/1            Root FWD 19        128.1    P2p
+Fa0/3            Desg FWD 19        128.3    P2p
+Fa0/11           Desg FWD 19        128.11   P2p
+
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/2            Desg FWD 19        128.2    P2p
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/13           Desg FWD 19        128.13   P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+
+VLAN0099
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20579
+             Address     0001.C765.9561
+             Cost        19
+             Port        1(FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32867  (priority 32768 sys-id-ext 99)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/2            Altn BLK 19        128.2    P2p
+Fa0/1            Root FWD 19        128.1    P2p
+Fa0/3            Desg FWD 19        128.3    P2p
+
+VLAN0999
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    21479
+             Address     0001.C765.9561
+             Cost        19
+             Port        1(FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    33767  (priority 32768 sys-id-ext 999)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/2            Altn BLK 19        128.2    P2p
+Fa0/1            Root FWD 19        128.1    P2p
+Fa0/3            Desg FWD 19        128.3    P2p
