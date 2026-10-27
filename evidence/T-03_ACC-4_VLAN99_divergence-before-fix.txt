@@ -1,0 +1,40 @@
+T-03 divergence record: VLAN 99 roles reversed on the ACC-4 Fa0/3 to DIST-2 Fa0/8 link
+Captured Oct 26, 2026 by Adam Soto, after all switches were moved to Rapid PVST+ and "clear spanning-tree detected-protocols" was run
+Configurer's check by Adam. Independent QA check (re-run and sign-off in design/test-plan.md): pending, Joshua Ciffer.
+
+Predicted (design/blocked-port-predictions.md): ACC-4 Fa0/3 Desg FWD, DIST-2 Fa0/8 Altn BLK
+Observed before fix:                           ACC-4 Fa0/3 Altn BLK, DIST-2 Fa0/8 Desg FWD
+Same cable in VLAN 999 matched the prediction (ACC-4 Fa0/3 Desg FWD, DIST-2 Fa0/8 Altn BLK).
+
+ACC-4>show spanning-tree   (VLAN 99 section)
+VLAN0099
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20579
+             Address     0001.C765.9561
+             Cost        19
+             Port        1(FastEthernet0/1)
+  Bridge ID  Priority    32867  (priority 32768 sys-id-ext 99)
+             Address     00D0.5877.51C9
+Interface        Role Sts Cost      Prio.Nbr Type
+Fa0/2            Desg FWD 19        128.2    P2p
+Fa0/1            Root FWD 19        128.1    P2p
+Fa0/3            Altn BLK 19        128.3    P2p
+
+ACC-4>show interfaces trunk   (forwarding section, before fix)
+Port        Vlans in spanning tree forwarding state and not pruned
+Fa0/1       20,40,99,999
+Fa0/2       20,40,99,999
+Fa0/3       999
+
+DIST-2 VLAN 99 before fix (full output in T-02-03_DIST-2_spanning-tree.txt):
+Fa0/8            Desg FWD 19        128.8    P2p
+
+Root cause: ACC-4 (root path cost 19) should win the designated role on this link over DIST-2 (cost 38).
+Allowed-VLAN lists matched on both ends, and VLAN 999 on the same cable converged correctly, ruling out
+configuration. The VLAN 99 state was left over from the rollout, when DIST-1 and DIST-2 ran Rapid PVST+
+while the access switches still ran legacy PVST and links fell back to compatibility mode.
+No loop existed: one end of the link was blocking throughout.
+
+Fix: shutdown / no shutdown on ACC-4 Fa0/3 to force the link to renegotiate.
+Result after fix: ACC-4 Fa0/3 Desg FWD in VLAN 99 (see T-02-03_ACC-4_spanning-tree.txt).
+Lesson: move every switch to Rapid PVST+ before tuning priorities, so no link negotiates in mixed mode.
