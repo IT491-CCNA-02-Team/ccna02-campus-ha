@@ -1,0 +1,37 @@
+T-03 follow-up: spanning tree role flips on parallel links
+Recorded Oct 29, 2026 by Adam Soto, while checking Marco's routing .pkt before it replaced main.
+
+Summary
+Three times, the two ends of one cable swapped roles in a single VLAN: the end that should be
+Designated was blocking, and the end that should be blocking was Designated. Every time it was the
+second cable of a parallel pair between the same two switches. No loop ever existed, because one
+end of the cable was always blocking. Bouncing the link restored the predicted roles every time.
+
+| # | Date | VLAN | Link | Predicted | Observed before fix | Fix |
+|---|---|---|---|---|---|---|
+| 1 | Oct 26 | 99 | ACC-4 Fa0/3 to DIST-2 Fa0/8 (future Po24) | ACC-4 Desg FWD, DIST-2 Altn BLK | ACC-4 Altn BLK, DIST-2 Desg FWD | shut / no shut ACC-4 Fa0/3 |
+| 2 | Oct 29 | 40 | ACC-3 Fa0/2 to DIST-1 Fa0/7 (future Po13) | ACC-3 Desg FWD, DIST-1 Altn BLK | ACC-3 Altn BLK, DIST-1 Desg FWD | shut / no shut ACC-3 Fa0/2 |
+| 3 | Oct 29 | 999 | ACC-4 Fa0/3 to DIST-2 Fa0/8 (future Po24) | ACC-4 Desg FWD, DIST-2 Altn BLK | ACC-4 Altn BLK, DIST-2 Desg FWD | shut / no shut ACC-4 Fa0/3 |
+
+Flips 2 and 3 appeared in Marco's working copy after his routing session. The same VLAN 40 link was
+correct in Adam's merged copy when it was reopened, so the flip is not saved into the file. It
+appears during a session, most likely when links go down and back up.
+
+Root cause (revised)
+The Oct 26 note said the VLAN 99 flip was leftover state from the mixed-mode rollout. With two more
+occurrences on the same kind of link after every switch was already running Rapid PVST+, the better
+explanation is that Packet Tracer does not reliably settle Rapid PVST+ roles on two parallel cables
+between the same pair of switches. Configuration was ruled out each time: allowed-VLAN lists match on
+both ends, and other VLANs on the same cable converged correctly.
+
+Why it matters for Sprint 3
+Po13 and Po24 bundle exactly these parallel pairs. Once bundled, spanning tree sees each pair as one
+logical link, so this flip should no longer be possible on them. Test T-05 (STP sees each bundle as
+one link) should confirm it.
+
+Verification after the fixes (Marco's copy, Oct 29)
+DIST-1 show spanning-tree: matches predictions in every VLAN.
+DIST-2 show spanning-tree: matches in every VLAN after the ACC-4 Fa0/3 bounce (VLAN 999 Fa0/8 Altn BLK).
+ACC-3 VLAN 40: Fa0/2 Desg FWD. ACC-4: Fa0/3 Altn BLK in VLANs 20 and 40, Desg FWD in 99 and 999.
+
+Configurer's check by Adam. Independent QA check: pending, Joshua Ciffer.
