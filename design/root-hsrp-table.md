@@ -1,55 +1,66 @@
-# EtherChannel Checklist
+# Root & HSRP Assignment Table — SOURCE OF TRUTH
 
-Author: Prabhjot Singh. Every value here must match design/root-hsrp-table.md.
+Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco, Oct 13, 2026). Approved by the sponsor with the signed scope. STP priorities configured and verified Oct 26, 2026 (US-03).**
 
-## 1. EtherChannel design
+## Spanning tree priorities (Rapid PVST+)
 
-| Parameter | Po1 | Po13 | Po24 |
+| VLAN | Name | Subnet | STP primary | Priority | STP secondary | Priority |
+|---|---|---|---|---|---|---|
+| 10 | FACULTY | 172.16.10.0/24 | DIST-1 | 20480 | DIST-2 | 24576 |
+| 20 | STUDENT-LAB | 172.16.20.0/24 | DIST-2 | 20480 | DIST-1 | 24576 |
+| 30 | ADMIN | 172.16.30.0/24 | DIST-1 | 20480 | DIST-2 | 24576 |
+| 40 | LIBRARY | 172.16.40.0/24 | DIST-2 | 20480 | DIST-1 | 24576 |
+| 99 | MGMT | 172.16.99.0/24 | DIST-1 | 20480 | DIST-2 | 24576 |
+| 999 | NATIVE-UNUSED | — | DIST-1 | 20480 | DIST-2 | 24576 |
+
+- Access switches (ACC-1 to ACC-4) stay at the default **32768** and can never win.
+- **28672 is reserved** for a future tertiary root (Appendix H stretch goal: third distribution switch).
+- Rule: **no root election is ever decided by MAC address.** Every role has its own priority.
+- `show spanning-tree` displays priority + VLAN number (e.g. 20480 on VLAN 10 shows as 20490).
+
+## HSRP
+
+| VLAN | HSRP active (= STP root) | Group | Virtual IP | Active priority | Standby priority | Preempt | Tracked interface / decrement |
+|---|---|---|---|---|---|---|---|
+| 10 | DIST-1 |10|172.16.10.1| 110 | 100 | Yes | Gi0/1 / 20 |
+| 20 | DIST-2 |20|172.16.20.1| 110 | 100 | Yes | Gi0/1 / 20 |
+| 30 | DIST-1 |30|172.16.30.1| 110 | 100 | Yes | Gi0/1 / 20 |
+| 40 | DIST-2 |40|172.16.40.1| 110 | 100 | Yes | Gi0/1 / 20 |
+| 99 | DIST-1 |99|172.16.99.1| 110 | 100 | Yes | Gi0/1 / 20 |
+
+**Rule:** the HSRP active router must equal the STP primary root for every VLAN in the final configuration. VLAN 999 carries no traffic and has no HSRP group.
+
+**Real interface IPs:** DIST-1 uses .2 and DIST-2 uses .3 in every VLAN subnet (for example 172.16.10.2 and 172.16.10.3). The .1 address is the shared virtual gateway.
+
+**Router uplinks (tracked interfaces):**
+
+| Link | Subnet | Distribution side | Router side |
 |---|---|---|---|
-| Devices | DIST-1 / DIST-2 | DIST-1 / ACC-3 | DIST-2 / ACC-4 |
-| Department / role | Distribution transit | Administration + Library | Student Labs + Library |
-| Protocol | LACP | LACP | PAgP |
-| Negotiation | Active / Active | Active / Active | Desirable / Desirable |
-| Type | Layer 3 routed | Layer 2 trunk | Layer 2 trunk |
-| Port-channel ID | 1 | 13 | 24 |
-| Native VLAN | N/A | 999 | 999 |
-| Allowed VLANs | N/A | 30, 40, 99, 999 | 20, 40, 99, 999 |
-| IP addresses | DIST-1: 172.16.254.1/30, DIST-2: 172.16.254.2/30 | None (Layer 2) | None (Layer 2) |
-| Spanning tree | Not applicable | Rapid PVST+ | Rapid PVST+ |
+| DIST-1 to router | 172.16.255.0/30 | Gi0/1 = .1 | Gig0/0/0 = .2 |
+| DIST-2 to router | 172.16.255.4/30 | Gi0/1 = .5 | Gig0/0/1 = .6 |
 
-## 2. Physical member connections
+**Distribution interconnect (Layer 3, not tracked):**
 
-| Bundle | Device A / port | Device B / port | Cable |
+| Link | Subnet | DIST-1 side | DIST-2 side |
 |---|---|---|---|
-| Po1 | DIST-1 Fa0/1 | DIST-2 Fa0/1 | Copper cross-over |
-| Po1 | DIST-1 Fa0/2 | DIST-2 Fa0/2 | Copper cross-over |
-| Po13 | DIST-1 Fa0/6 | ACC-3 Fa0/1 | Copper cross-over |
-| Po13 | DIST-1 Fa0/7 | ACC-3 Fa0/2 | Copper cross-over |
-| Po24 | DIST-2 Fa0/7 | ACC-4 Fa0/2 | Copper cross-over |
-| Po24 | DIST-2 Fa0/8 | ACC-4 Fa0/3 | Copper cross-over |
+| DIST-1 to DIST-2 (Po1, LACP) | 172.16.254.0/30 | Po1 = .1 | Po1 = .2 |
 
-## 3. Po1 routed transit subnet
+## VLAN placement
 
-| Network | DIST-1 / Port-channel1 | DIST-2 / Port-channel1 |
+| Access switch | VLANs | Server |
 |---|---|---|
-| 172.16.254.0/30 | 172.16.254.1/30 | 172.16.254.2/30 |
+| ACC-1 | 10, 20 | Server-1 (VLAN 10) |
+| ACC-2 | 10, 30 | — |
+| ACC-3 | 30, 40 | — |
+| ACC-4 | 20, 40 | Server-2 (VLAN 40) |
 
-Po1 uses routed interfaces (no switchport).
+VLANs 99 and 999 are on all four access switches. Each department VLAN spans two access switches so that every VLAN forms a loop (the DIST-1 ↔ DIST-2 link is Layer 3 and invisible to spanning tree).
 
-## 4. VLAN and gateway design consistency
+## Trunk allowed-VLAN lists
 
-| VLAN | Department | Access placement | STP root = HSRP active |
-|---|---|---|---|
-| 10 | Faculty | ACC-1 and ACC-2 | DIST-1 |
-| 20 | Student Labs | ACC-1 and ACC-4 | DIST-2 |
-| 30 | Administration | ACC-2 and ACC-3 | DIST-1 |
-| 40 | Library / Shared Services | ACC-3 and ACC-4 | DIST-2 |
-| 99 | Switch management | All access switches | DIST-1 |
-| 999 | Unused native | Trunk native VLAN | DIST-1 (STP only, no HSRP group) |
-
-## 5. Before bundling, check on both ends of each bundle
-
-- Same speed and duplex on every member port
-- Same trunk mode, native VLAN, and allowed-VLAN list on every member port
-- Matching protocol (LACP with LACP, PAgP with PAgP) and a mode pair that negotiates
-- Verify with `show etherchannel summary`: Layer 2 bundles show (SU), Po1 shows (RU), and every member shows (P)
+| Trunks to | Allowed VLANs | Native |
+|---|---|---|
+| ACC-1 | 10, 20, 99, 999 | 999 |
+| ACC-2 | 10, 30, 99, 999 | 999 |
+| ACC-3 (incl. Po13) | 30, 40, 99, 999 | 999 |
+| ACC-4 (incl. Po24) | 20, 40, 99, 999 | 999 |
