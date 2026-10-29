@@ -1,6 +1,6 @@
-HSRP Configuration for Spring 3. 
+HSRP Configuration for Sprint 3. 
 
-HSRP active: VLAN 10, 30, 99. Stanby: VLAN 20, 40.
+HSRP active: VLAN 10, 30, 99. Standby: VLAN 20, 40.
 
 \---------DIST-1-------------
 
@@ -14,7 +14,7 @@ interface vlan 10
 
 &#x09;standby 10 preempt
 
-&#x09;standby 10 track GibabitEthernet0/1 20
+&#x09;standby 10 track GigabitEthernet0/1 20
 
 &#x09;exit
 
@@ -116,7 +116,7 @@ interface vlan 30
 
 &#x09;standby 30 preempt
 
-&#x09;standby 30 track GigabitEhternet0/1 20
+&#x09;standby 30 track GigabitEthernet0/1 20
 
 &#x09;exit
 
