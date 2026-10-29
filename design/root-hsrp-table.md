@@ -39,6 +39,12 @@ Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco,
 | DIST-1 to router | 172.16.255.0/30 | Gi0/1 = .1 | Gig0/0/0 = .2 |
 | DIST-2 to router | 172.16.255.4/30 | Gi0/1 = .5 | Gig0/0/1 = .6 |
 
+**Distribution interconnect (Layer 3, not tracked):**
+
+| Link | Subnet | DIST-1 side | DIST-2 side |
+|---|---|---|---|
+| DIST-1 to DIST-2 (Po1, LACP) | 172.16.254.0/30 | Po1 = .1 | Po1 = .2 |
+
 ## VLAN placement
 
 | Access switch | VLANs | Server |
