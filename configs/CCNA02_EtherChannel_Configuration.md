@@ -10,23 +10,24 @@
 
 ## DIST-1
 
+```cisco
 en
 conf t
 interface port-channel 1
-description TO-DIST-2\_Po1
+description TO-DIST-2_Po1
 no switchport
 ip address 172.16.254.1 255.255.255.252
 no shutdown
 exit
 interface range fa0/1 - 2
-description TO-DIST-2\_Po1
+description TO-DIST-2_Po1
 no ip address
 no switchport
 channel-group 1 mode active
 no shutdown
 exit
 interface range fa0/6 - 7
-description TO-ACC-3\_Po3
+description TO-ACC-3_Po3
 switchport mode trunk
 switchport trunk native vlan 999
 switchport trunk allowed vlan 30,40,99,999
@@ -34,7 +35,7 @@ channel-group 3 mode active
 no shutdown
 exit
 interface port-channel 3
-description TO-ACC-3\_Po3
+description TO-ACC-3_Po3
 switchport mode trunk
 switchport trunk native vlan 999
 switchport trunk allowed vlan 30,40,99,999
@@ -48,10 +49,11 @@ copy running-config startup-config
 ## DIST-2
 
 
+```cisco
 en
 conf t
 interface port-channel 1
- description TO-DIST-1\_Po1
+ description TO-DIST-1_Po1
  no switchport
  ip address 172.16.254.2 255.255.255.252
  no shutdown
@@ -59,7 +61,7 @@ exit
 
 
 interface range fa0/1 - 2
- description TO-DIST-1\_Po1
+ description TO-DIST-1_Po1
  no ip address
  no switchport
  channel-group 1 mode active
@@ -68,7 +70,7 @@ exit
 
 
 interface range fa0/7 - 8
- description TO-ACC-4\_Po4
+ description TO-ACC-4_Po4
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 20,40,99,999
@@ -78,7 +80,7 @@ exit
 
 
 interface port-channel 4
- description TO-ACC-4\_Po4
+ description TO-ACC-4_Po4
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 20,40,99,999
@@ -92,10 +94,11 @@ copy running-config startup-config
 
 ## ACC-3
 
+```cisco
 en
 conf t
 interface range fa0/1 - 2
-description TO-DIST-1\_Po3
+description TO-DIST-1_Po3
 switchport mode trunk
 switchport trunk native vlan 999
 switchport trunk allowed vlan 30,40,99,999
@@ -105,7 +108,7 @@ exit
 
 
 interface port-channel 3
-description TO-DIST-1\_Po3
+description TO-DIST-1_Po3
 switchport mode trunk
 switchport trunk native vlan 999
 switchport trunk allowed vlan 30,40,99,999
@@ -120,10 +123,11 @@ copy running-config startup-config
 
 ## ACC-4
 
+```cisco
 en
 conf t
 interface range fa0/2 - 3
- description TO-DIST-2\_Po4
+ description TO-DIST-2_Po4
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 20,40,99,999
@@ -133,7 +137,7 @@ exit
 
 
 interface port-channel 4
- description TO-DIST-2\_Po4
+ description TO-DIST-2_Po4
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 20,40,99,999
