@@ -8,7 +8,7 @@ with root-cause analysis (an honest, analysed failure scores higher than a hidde
 | T-01 | VLANs and trunks on every switch | EtherChannel lead | QA | ☐ | `evidence/T-01` | |
 | T-02 | Root bridge identity per VLAN vs. design | PM | QA | ☐ | `evidence/T-02` | |
 | T-03 | Observed vs. predicted blocked ports | PM | QA | ☐ | `evidence/T-03` | |
-| T-04 | All EtherChannel bundles formed | EtherChannel lead | QA | ☐ | `evidence/T-04` | |
+| T-04 | All EtherChannel bundles formed | EtherChannel lead | QA | ☑ Pass | `evidence/T-04_DIST-1_qa-etherchannel-summary.txt`, `evidence/T-04_DIST-2_qa-etherchannel-summary.txt`, `evidence/T-04_ACC-3_qa-etherchannel-summary.txt`, `evidence/T-04_ACC-4_qa-etherchannel-summary.txt` | All bundles formed; Po1(RU), Po3(SU), Po4(SU); all member ports bundled (P). |
 | T-05 | STP sees each bundle as one link | EtherChannel lead | QA | ☐ | `evidence/T-05` | |
 | T-06 | Deliberate EtherChannel mismatch diagnosed | EtherChannel lead | EtherChannel lead | ☐ | `evidence/T-06` | |
 | T-07 | HSRP active/standby per VLAN | FHR lead | QA | ☐ | `evidence/T-07` | |
