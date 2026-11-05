@@ -1,0 +1,129 @@
+DIST-2#show spanning-tree
+VLAN0001
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    32769
+             Address     0005.5ED0.BC54
+             This bridge is the root
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32769  (priority 32768 sys-id-ext 1)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po1              Desg FWD 12        128.27   P2p
+
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20490
+             Address     0001.C765.9561
+             Cost        38
+             Port        5(FastEthernet0/5)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24586  (priority 24576 sys-id-ext 10)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/4            Altn BLK 19        128.4    P2p
+Fa0/5            Root FWD 19        128.5    P2p
+
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             This bridge is the root
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    20500  (priority 20480 sys-id-ext 20)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/4            Desg FWD 19        128.4    P2p
+Po4              Desg FWD 12        128.28   P2p
+
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        31
+             Port        6(FastEthernet0/6)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24606  (priority 24576 sys-id-ext 30)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/6            Root FWD 19        128.6    P2p
+Fa0/5            Altn BLK 19        128.5    P2p
+
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             This bridge is the root
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    20520  (priority 20480 sys-id-ext 40)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/6            Desg FWD 19        128.6    P2p
+Po4              Desg FWD 12        128.28   P2p
+
+VLAN0099
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20579
+             Address     0001.C765.9561
+             Cost        31
+             Port        6(FastEthernet0/6)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24675  (priority 24576 sys-id-ext 99)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/6            Root FWD 19        128.6    P2p
+Fa0/4            Altn BLK 19        128.4    P2p
+Fa0/5            Altn BLK 19        128.5    P2p
+Po4              Altn BLK 12        128.28   P2p
+
+VLAN0999
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    21479
+             Address     0001.C765.9561
+             Cost        31
+             Port        6(FastEthernet0/6)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    25575  (priority 24576 sys-id-ext 999)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/6            Root FWD 19        128.6    P2p
+Fa0/4            Altn BLK 19        128.4    P2p
+Fa0/5            Altn BLK 19        128.5    P2p
+Po4              Altn BLK 12        128.28   P2p
+
+DIST-2#
+DIST-2#
