@@ -2,16 +2,18 @@
 
 Author: Prabhjot Singh. Every value here must match design/root-hsrp-table.md.
 
+Po3 and Po4 were planned as Po13 and Po24. They were renumbered during the Sprint 3 build because Packet Tracer 2960s only accept channel-group 1 to 6. See the root README.
+
 ## 1. EtherChannel design
 
-| Parameter | Po1 | Po13 | Po24 |
+| Parameter | Po1 | Po3 | Po4 |
 |---|---|---|---|
 | Devices | DIST-1 / DIST-2 | DIST-1 / ACC-3 | DIST-2 / ACC-4 |
 | Department / role | Distribution transit | Administration + Library | Student Labs + Library |
 | Protocol | LACP | LACP | PAgP |
 | Negotiation | Active / Active | Active / Active | Desirable / Desirable |
 | Type | Layer 3 routed | Layer 2 trunk | Layer 2 trunk |
-| Port-channel ID | 1 | 13 | 24 |
+| Port-channel ID | 1 | 3 | 4 |
 | Native VLAN | N/A | 999 | 999 |
 | Allowed VLANs | N/A | 30, 40, 99, 999 | 20, 40, 99, 999 |
 | IP addresses | DIST-1: 172.16.254.1/30, DIST-2: 172.16.254.2/30 | None (Layer 2) | None (Layer 2) |
@@ -23,10 +25,10 @@ Author: Prabhjot Singh. Every value here must match design/root-hsrp-table.md.
 |---|---|---|---|
 | Po1 | DIST-1 Fa0/1 | DIST-2 Fa0/1 | Copper cross-over |
 | Po1 | DIST-1 Fa0/2 | DIST-2 Fa0/2 | Copper cross-over |
-| Po13 | DIST-1 Fa0/6 | ACC-3 Fa0/1 | Copper cross-over |
-| Po13 | DIST-1 Fa0/7 | ACC-3 Fa0/2 | Copper cross-over |
-| Po24 | DIST-2 Fa0/7 | ACC-4 Fa0/2 | Copper cross-over |
-| Po24 | DIST-2 Fa0/8 | ACC-4 Fa0/3 | Copper cross-over |
+| Po3 | DIST-1 Fa0/6 | ACC-3 Fa0/1 | Copper cross-over |
+| Po3 | DIST-1 Fa0/7 | ACC-3 Fa0/2 | Copper cross-over |
+| Po4 | DIST-2 Fa0/7 | ACC-4 Fa0/2 | Copper cross-over |
+| Po4 | DIST-2 Fa0/8 | ACC-4 Fa0/3 | Copper cross-over |
 
 ## 3. Po1 routed transit subnet
 

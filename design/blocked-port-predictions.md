@@ -148,7 +148,9 @@ ACC-3 Fa0/2 blocks only because it is a parallel cable to DIST-1. After Po13 (an
 
 # Sprint 3: bundled topology (US-04), predicted before the EtherChannel build
 
-Author: Adam Soto, Nov 1, 2026. Status: predicted before Po13 and Po24 were built. Observed columns are left empty for the Test and QA Lead to fill in during T-05.
+Author: Adam Soto, Nov 1, 2026. Status: predicted before Po13 and Po24 were built.
+
+**Note:** Po13 and Po24 were renumbered to Po3 and Po4 during the build (Packet Tracer 2960s only accept channel-group 1 to 6). The links and member ports are the same, and this section keeps the original names as written. See "Port-channel numbering change" in the root README. Observed columns are left empty for the Test and QA Lead to fill in during T-05.
 
 ## What changes when the links are bundled
 

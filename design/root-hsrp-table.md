@@ -62,5 +62,5 @@ VLANs 99 and 999 are on all four access switches. Each department VLAN spans two
 |---|---|---|
 | ACC-1 | 10, 20, 99, 999 | 999 |
 | ACC-2 | 10, 30, 99, 999 | 999 |
-| ACC-3 (incl. Po13) | 30, 40, 99, 999 | 999 |
-| ACC-4 (incl. Po24) | 20, 40, 99, 999 | 999 |
+| ACC-3 (incl. Po3) | 30, 40, 99, 999 | 999 |
+| ACC-4 (incl. Po4) | 20, 40, 99, 999 | 999 |

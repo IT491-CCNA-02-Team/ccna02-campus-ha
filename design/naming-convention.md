@@ -10,15 +10,17 @@
 | PC-V<vlan>-<nn> | PC | e.g. PC-V10-01 |
 | SRV-01, SRV-02 | Server | Ping / traffic targets |
 
-## Port-channels (number = link)
+## Port-channels (number = access switch; Po1 = distribution pair)
 | Po | Link | Type |
 |---|---|---|
 | Po1 | DIST-1 ↔ DIST-2 | Layer 3 (LACP) |
-| Po13 | DIST-1 ↔ ACC-3 | Layer 2 (LACP) |
-| Po24 | DIST-2 ↔ ACC-4 | Layer 2 (PAgP) |
+| Po3 | DIST-1 ↔ ACC-3 | Layer 2 (LACP) |
+| Po4 | DIST-2 ↔ ACC-4 | Layer 2 (PAgP) |
+
+Po3 and Po4 were Po13 and Po24 before the Sprint 3 build. Packet Tracer 2960s only accept channel-group 1 to 6. See the root README.
 
 ## Interface descriptions
-`TO-<neighbor>_<Po or port>`, e.g. `TO-DIST-1_Po11`, `TO-PC-V10-01`, `TO-R-EDGE_UPLINK`
+`TO-<neighbor>_<Po or port>`, e.g. `TO-DIST-1_Po3`, `TO-PC-V10-01`, `TO-R-EDGE_UPLINK`
 
 ## VLANs
 | ID | Name |
