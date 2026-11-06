@@ -146,11 +146,15 @@ ACC-3 Fa0/2 blocks only because it is a parallel cable to DIST-1. After Po13 (an
 
 ---
 
-# Sprint 3: bundled topology (US-04), predicted before the EtherChannel build
+# Sprint 3: bundled topology (US-04), predicted before the EtherChannel build, verified in T-05
 
 Author: Adam Soto, Nov 1, 2026. Status: predicted before Po13 and Po24 were built.
 
-**Note:** Po13 and Po24 were renumbered to Po3 and Po4 during the build (Packet Tracer 2960s only accept channel-group 1 to 6). The links and member ports are the same, and this section keeps the original names as written. See "Port-channel numbering change" in the root README. Observed columns are left empty for the Test and QA Lead to fill in during T-05.
+**Note:** Po13 and Po24 were renumbered to Po3 and Po4 during the build (Packet Tracer 2960s only accept channel-group 1 to 6). The links and member ports are the same, and this section keeps the original names as written. See "Port-channel numbering change" in the root README. Observed columns were filled in by Joshua Ciffer (Test and QA Lead) on Nov 5, 2026, from `show spanning-tree` on all six switches after the build (`evidence/T-05_<switch>_qa-spanning-tree-bundled.txt`).
+
+**T-05 result: PASS.** Every root, port role, and blocked port matched the prediction in every VLAN. Packet Tracer reported a cost of 12 for Po3 and Po4, as predicted. DIST-1 and DIST-2 Fa0/1 and Fa0/2 no longer appear in spanning tree, and no parallel-link role flips were seen.
+
+**Observation:** Po1 still appears in `show spanning-tree` under VLAN 1 (Desg FWD) even though `show etherchannel summary` shows it as Layer 3 (RU) and pings across it succeed. VLAN 1 is unused, so this has no effect on the design. It is recorded as a Packet Tracer display quirk.
 
 ## What changes when the links are bundled
 
@@ -165,11 +169,11 @@ Author: Adam Soto, Nov 1, 2026. Status: predicted before Po13 and Po24 were buil
 
 | VLAN | Root | Sprint 2 blocked ports | Predicted blocked ports (bundled) | Decided by | Observed |
 |---|---|---|---|---|---|
-| 10 | DIST-1 | DIST-2 Fa0/4 | DIST-2 Fa0/4 | MAC tie-break (unchanged, no bundles in VLAN 10) | |
-| 20 | DIST-2 | DIST-1 Fa0/8, ACC-4 Fa0/3 | DIST-1 Fa0/4 | Cost (31 vs 38), previously MAC | |
-| 30 | DIST-1 | ACC-3 Fa0/2, DIST-2 Fa0/5 | DIST-2 Fa0/5 | Cost (31 vs 38), previously MAC | |
-| 40 | DIST-2 | DIST-1 Fa0/7, DIST-1 Fa0/8, ACC-4 Fa0/3 | DIST-1 Fa0/8 | MAC tie-break (31 vs 31) | |
-| 99 / 999 | DIST-1 | ACC-3 Fa0/2, DIST-2 Fa0/4, Fa0/5, Fa0/7, Fa0/8 | DIST-2 Fa0/4, Fa0/5, Po24 | MAC tie-break (31 vs 31) | |
+| 10 | DIST-1 | DIST-2 Fa0/4 | DIST-2 Fa0/4 | MAC tie-break (unchanged, no bundles in VLAN 10) | Match |
+| 20 | DIST-2 | DIST-1 Fa0/8, ACC-4 Fa0/3 | DIST-1 Fa0/4 | Cost (31 vs 38), previously MAC | Match |
+| 30 | DIST-1 | ACC-3 Fa0/2, DIST-2 Fa0/5 | DIST-2 Fa0/5 | Cost (31 vs 38), previously MAC | Match |
+| 40 | DIST-2 | DIST-1 Fa0/7, DIST-1 Fa0/8, ACC-4 Fa0/3 | DIST-1 Fa0/8 | MAC tie-break (31 vs 31) | Match |
+| 99 / 999 | DIST-1 | ACC-3 Fa0/2, DIST-2 Fa0/4, Fa0/5, Fa0/7, Fa0/8 | DIST-2 Fa0/4, Fa0/5, Po24 | MAC tie-break (31 vs 31) | Match |
 
 **Tie-breaks that changed:** VLANs 20 and 30 are now decided by path cost instead of MAC. In VLAN 20, DIST-1's root port moves from Fa0/4 (toward ACC-1) to Fa0/8 (toward ACC-4), so the blocked port moves to the opposite cable.
 
@@ -183,14 +187,14 @@ Author: Adam Soto, Nov 1, 2026. Status: predicted before Po13 and Po24 were buil
 
 | Switch | Port (toward) | Predicted role | Predicted state | Observed role | Observed state | Match? |
 |---|---|---|---|---|---|---|
-| DIST-1 | Fa0/4 (ACC-1) | Designated | FWD | | | |
-| DIST-1 | Fa0/5 (ACC-2) | Designated | FWD | | | |
-| ACC-1 | Fa0/1 (DIST-1) | Root | FWD | | | |
-| ACC-1 | Fa0/2 (DIST-2) | Designated | FWD | | | |
-| ACC-2 | Fa0/1 (DIST-1) | Root | FWD | | | |
-| ACC-2 | Fa0/2 (DIST-2) | Designated | FWD | | | |
-| DIST-2 | Fa0/5 (ACC-2) | Root | FWD | | | |
-| DIST-2 | Fa0/4 (ACC-1) | Alternate | **BLK** | | | |
+| DIST-1 | Fa0/4 (ACC-1) | Designated | FWD | Designated | FWD | Yes |
+| DIST-1 | Fa0/5 (ACC-2) | Designated | FWD | Designated | FWD | Yes |
+| ACC-1 | Fa0/1 (DIST-1) | Root | FWD | Root | FWD | Yes |
+| ACC-1 | Fa0/2 (DIST-2) | Designated | FWD | Designated | FWD | Yes |
+| ACC-2 | Fa0/1 (DIST-1) | Root | FWD | Root | FWD | Yes |
+| ACC-2 | Fa0/2 (DIST-2) | Designated | FWD | Designated | FWD | Yes |
+| DIST-2 | Fa0/5 (ACC-2) | Root | FWD | Root | FWD | Yes |
+| DIST-2 | Fa0/4 (ACC-1) | Alternate | **BLK** | Alternate | **BLK** | Yes |
 
 Why: neither ACC-1 nor ACC-2 is bundled. DIST-2's two paths still tie at 38, and ACC-2's MAC is lower than ACC-1's.
 
@@ -198,14 +202,14 @@ Why: neither ACC-1 nor ACC-2 is bundled. DIST-2's two paths still tie at 38, and
 
 | Switch | Port (toward) | Predicted role | Predicted state | Observed role | Observed state | Match? |
 |---|---|---|---|---|---|---|
-| DIST-2 | Fa0/4 (ACC-1) | Designated | FWD | | | |
-| DIST-2 | Po24 (ACC-4) | Designated | FWD | | | |
-| ACC-1 | Fa0/2 (DIST-2) | Root | FWD | | | |
-| ACC-1 | Fa0/1 (DIST-1) | Designated | FWD | | | |
-| ACC-4 | Po24 (DIST-2) | Root | FWD | | | |
-| ACC-4 | Fa0/1 (DIST-1) | Designated | FWD | | | |
-| DIST-1 | Fa0/8 (ACC-4) | Root | FWD | | | |
-| DIST-1 | Fa0/4 (ACC-1) | Alternate | **BLK** | | | |
+| DIST-2 | Fa0/4 (ACC-1) | Designated | FWD | Designated | FWD | Yes |
+| DIST-2 | Po24 (ACC-4) | Designated | FWD | Designated | FWD | Yes |
+| ACC-1 | Fa0/2 (DIST-2) | Root | FWD | Root | FWD | Yes |
+| ACC-1 | Fa0/1 (DIST-1) | Designated | FWD | Designated | FWD | Yes |
+| ACC-4 | Po24 (DIST-2) | Root | FWD | Root | FWD | Yes |
+| ACC-4 | Fa0/1 (DIST-1) | Designated | FWD | Designated | FWD | Yes |
+| DIST-1 | Fa0/8 (ACC-4) | Root | FWD | Root | FWD | Yes |
+| DIST-1 | Fa0/4 (ACC-1) | Alternate | **BLK** | Alternate | **BLK** | Yes |
 
 Why: DIST-1 reaches DIST-2 through ACC-4 for 31 (19 + Po24 at 12) and through ACC-1 for 38. ACC-4 wins on cost. On the ACC-1 link, ACC-1 (19) is closer to the root than DIST-1 (31), so DIST-1 Fa0/4 blocks.
 
@@ -213,14 +217,14 @@ Why: DIST-1 reaches DIST-2 through ACC-4 for 31 (19 + Po24 at 12) and through AC
 
 | Switch | Port (toward) | Predicted role | Predicted state | Observed role | Observed state | Match? |
 |---|---|---|---|---|---|---|
-| DIST-1 | Fa0/5 (ACC-2) | Designated | FWD | | | |
-| DIST-1 | Po13 (ACC-3) | Designated | FWD | | | |
-| ACC-2 | Fa0/1 (DIST-1) | Root | FWD | | | |
-| ACC-2 | Fa0/2 (DIST-2) | Designated | FWD | | | |
-| ACC-3 | Po13 (DIST-1) | Root | FWD | | | |
-| ACC-3 | Fa0/3 (DIST-2) | Designated | FWD | | | |
-| DIST-2 | Fa0/6 (ACC-3) | Root | FWD | | | |
-| DIST-2 | Fa0/5 (ACC-2) | Alternate | **BLK** | | | |
+| DIST-1 | Fa0/5 (ACC-2) | Designated | FWD | Designated | FWD | Yes |
+| DIST-1 | Po13 (ACC-3) | Designated | FWD | Designated | FWD | Yes |
+| ACC-2 | Fa0/1 (DIST-1) | Root | FWD | Root | FWD | Yes |
+| ACC-2 | Fa0/2 (DIST-2) | Designated | FWD | Designated | FWD | Yes |
+| ACC-3 | Po13 (DIST-1) | Root | FWD | Root | FWD | Yes |
+| ACC-3 | Fa0/3 (DIST-2) | Designated | FWD | Designated | FWD | Yes |
+| DIST-2 | Fa0/6 (ACC-3) | Root | FWD | Root | FWD | Yes |
+| DIST-2 | Fa0/5 (ACC-2) | Alternate | **BLK** | Alternate | **BLK** | Yes |
 
 Why: DIST-2 reaches DIST-1 through ACC-3 for 31 (19 + Po13 at 12) and through ACC-2 for 38. ACC-3 wins on cost, so the MAC is no longer needed. On the ACC-2 link, ACC-2 (19) is closer to the root than DIST-2 (31), so DIST-2 Fa0/5 blocks.
 
@@ -228,14 +232,14 @@ Why: DIST-2 reaches DIST-1 through ACC-3 for 31 (19 + Po13 at 12) and through AC
 
 | Switch | Port (toward) | Predicted role | Predicted state | Observed role | Observed state | Match? |
 |---|---|---|---|---|---|---|
-| DIST-2 | Fa0/6 (ACC-3) | Designated | FWD | | | |
-| DIST-2 | Po24 (ACC-4) | Designated | FWD | | | |
-| ACC-3 | Fa0/3 (DIST-2) | Root | FWD | | | |
-| ACC-3 | Po13 (DIST-1) | Designated | FWD | | | |
-| ACC-4 | Po24 (DIST-2) | Root | FWD | | | |
-| ACC-4 | Fa0/1 (DIST-1) | Designated | FWD | | | |
-| DIST-1 | Po13 (ACC-3) | Root | FWD | | | |
-| DIST-1 | Fa0/8 (ACC-4) | Alternate | **BLK** | | | |
+| DIST-2 | Fa0/6 (ACC-3) | Designated | FWD | Designated | FWD | Yes |
+| DIST-2 | Po24 (ACC-4) | Designated | FWD | Designated | FWD | Yes |
+| ACC-3 | Fa0/3 (DIST-2) | Root | FWD | Root | FWD | Yes |
+| ACC-3 | Po13 (DIST-1) | Designated | FWD | Designated | FWD | Yes |
+| ACC-4 | Po24 (DIST-2) | Root | FWD | Root | FWD | Yes |
+| ACC-4 | Fa0/1 (DIST-1) | Designated | FWD | Designated | FWD | Yes |
+| DIST-1 | Po13 (ACC-3) | Root | FWD | Root | FWD | Yes |
+| DIST-1 | Fa0/8 (ACC-4) | Alternate | **BLK** | Alternate | **BLK** | Yes |
 
 Why: DIST-1's two paths tie at 31 (Po13 at 12 + 19 through ACC-3, or 19 + Po24 at 12 through ACC-4). ACC-3 wins on lower MAC (0005 < 00D0). On the ACC-4 link, ACC-4 (12) is closer to the root than DIST-1 (31), so DIST-1 Fa0/8 blocks.
 
@@ -243,16 +247,16 @@ Why: DIST-1's two paths tie at 31 (Po13 at 12 + 19 through ACC-3, or 19 + Po24 a
 
 | Switch | Port (toward) | Predicted role | Predicted state | Observed role | Observed state | Match? |
 |---|---|---|---|---|---|---|
-| DIST-1 | Fa0/4, Fa0/5, Fa0/8, Po13 (all access) | Designated | FWD | | | |
-| ACC-1 | Fa0/1 (DIST-1) | Root | FWD | | | |
-| ACC-1 | Fa0/2 (DIST-2) | Designated | FWD | | | |
-| ACC-2 | Fa0/1 (DIST-1) | Root | FWD | | | |
-| ACC-2 | Fa0/2 (DIST-2) | Designated | FWD | | | |
-| ACC-3 | Po13 (DIST-1) | Root | FWD | | | |
-| ACC-3 | Fa0/3 (DIST-2) | Designated | FWD | | | |
-| ACC-4 | Fa0/1 (DIST-1) | Root | FWD | | | |
-| ACC-4 | Po24 (DIST-2) | Designated | FWD | | | |
-| DIST-2 | Fa0/6 (ACC-3) | Root | FWD | | | |
-| DIST-2 | Fa0/4, Fa0/5, Po24 | Alternate | **BLK** | | | |
+| DIST-1 | Fa0/4, Fa0/5, Fa0/8, Po13 (all access) | Designated | FWD | Designated | FWD | Yes |
+| ACC-1 | Fa0/1 (DIST-1) | Root | FWD | Root | FWD | Yes |
+| ACC-1 | Fa0/2 (DIST-2) | Designated | FWD | Designated | FWD | Yes |
+| ACC-2 | Fa0/1 (DIST-1) | Root | FWD | Root | FWD | Yes |
+| ACC-2 | Fa0/2 (DIST-2) | Designated | FWD | Designated | FWD | Yes |
+| ACC-3 | Po13 (DIST-1) | Root | FWD | Root | FWD | Yes |
+| ACC-3 | Fa0/3 (DIST-2) | Designated | FWD | Designated | FWD | Yes |
+| ACC-4 | Fa0/1 (DIST-1) | Root | FWD | Root | FWD | Yes |
+| ACC-4 | Po24 (DIST-2) | Designated | FWD | Designated | FWD | Yes |
+| DIST-2 | Fa0/6 (ACC-3) | Root | FWD | Root | FWD | Yes |
+| DIST-2 | Fa0/4, Fa0/5, Po24 | Alternate | **BLK** | Alternate | **BLK** | Yes |
 
 Why: DIST-2's four paths cost 38 (ACC-1), 38 (ACC-2), 31 (ACC-3) and 31 (ACC-4). ACC-3 and ACC-4 tie, and ACC-3 wins on lower MAC. Every access switch reaches DIST-1 for 19 or less (ACC-4 uses its direct Fa0/1, not Po24), which is lower than DIST-2's 31, so all three of DIST-2's other ports block.
