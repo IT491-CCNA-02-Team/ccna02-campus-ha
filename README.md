@@ -29,3 +29,15 @@ Sponsor: Richard Thompson · PM: Adam Soto
 4. **Commit at the end of every session,** so a mistake costs a rollback, not a rebuild.
 5. **If you change a setting in the .pkt, update `design/root-hsrp-table.md` too.** That table is our source of truth.
 6. **Commit messages:** `[area] what you did`, e.g. `[stp] set root priorities on DIST-1`
+
+## Port-channel numbering change (Sprint 3)
+
+During the Sprint 3 EtherChannel build, we found that the Packet Tracer 2960 access switches only accept channel-group numbers 1 to 6. The two Layer 2 bundles were renumbered. The links, member ports, and settings did not change, only the number.
+
+| Before Sprint 3 build | From Sprint 3 build onward | Link | Member ports |
+|---|---|---|---|
+| Po1 | Po1 (unchanged) | DIST-1 to DIST-2, Layer 3 | Fa0/1-2 on both |
+| Po13 | Po3 | DIST-1 to ACC-3, LACP | DIST-1 Fa0/6-7, ACC-3 Fa0/1-2 |
+| Po24 | Po4 | DIST-2 to ACC-4, PAgP | DIST-2 Fa0/7-8, ACC-4 Fa0/2-3 |
+
+Documents written before the build (Sprint 1 to 3 design notes, blocked-port predictions, Sprint 2 evidence) keep the original names as a historical record. Use this table to match them. The design files (root-hsrp-table.md, port-map.md, naming-convention.md, etherchannel-checklist.md, convergence-matrix.md) and all evidence from the Sprint 3 build onward use Po3 and Po4.

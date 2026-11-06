@@ -1,6 +1,6 @@
 # Root & HSRP Assignment Table — SOURCE OF TRUTH
 
-Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco, Oct 13, 2026). Awaiting sponsor approval.**
+Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco, Oct 13, 2026). Approved by the sponsor with the signed scope. STP priorities configured and verified Oct 26, 2026 (US-03).**
 
 ## Spanning tree priorities (Rapid PVST+)
 
@@ -39,6 +39,12 @@ Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco,
 | DIST-1 to router | 172.16.255.0/30 | Gi0/1 = .1 | Gig0/0/0 = .2 |
 | DIST-2 to router | 172.16.255.4/30 | Gi0/1 = .5 | Gig0/0/1 = .6 |
 
+**Distribution interconnect (Layer 3, not tracked):**
+
+| Link | Subnet | DIST-1 side | DIST-2 side |
+|---|---|---|---|
+| DIST-1 to DIST-2 (Po1, LACP) | 172.16.254.0/30 | Po1 = .1 | Po1 = .2 |
+
 ## VLAN placement
 
 | Access switch | VLANs | Server |
@@ -56,5 +62,5 @@ VLANs 99 and 999 are on all four access switches. Each department VLAN spans two
 |---|---|---|
 | ACC-1 | 10, 20, 99, 999 | 999 |
 | ACC-2 | 10, 30, 99, 999 | 999 |
-| ACC-3 (incl. Po13) | 30, 40, 99, 999 | 999 |
-| ACC-4 (incl. Po24) | 20, 40, 99, 999 | 999 |
+| ACC-3 (incl. Po3) | 30, 40, 99, 999 | 999 |
+| ACC-4 (incl. Po4) | 20, 40, 99, 999 | 999 |

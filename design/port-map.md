@@ -9,12 +9,12 @@ Switch-to-switch links are FastEthernet. Router uplinks are Gigabit.
 | ACC-1 ↔ DIST-2 | Fa0/2 | DIST-2 Fa0/4 | |
 | ACC-2 ↔ DIST-1 | Fa0/1 | DIST-1 Fa0/5 | |
 | ACC-2 ↔ DIST-2 | Fa0/2 | DIST-2 Fa0/5 | |
-| ACC-3 ↔ DIST-1 (×2) | Fa0/1, Fa0/2 | DIST-1 Fa0/6, Fa0/7 | Future Po13 (LACP) |
+| ACC-3 ↔ DIST-1 (×2) | Fa0/1, Fa0/2 | DIST-1 Fa0/6, Fa0/7 | Po3 (LACP), built Sprint 3 |
 | ACC-3 ↔ DIST-2 | Fa0/3 | DIST-2 Fa0/6 | |
 | ACC-4 ↔ DIST-1 | Fa0/1 | DIST-1 Fa0/8 | |
-| ACC-4 ↔ DIST-2 (×2) | Fa0/2, Fa0/3 | DIST-2 Fa0/7, Fa0/8 | Future Po24 (PAgP) |
-| DIST-1 ↔ DIST-2 (×2) | - | Fa0/1–Fa0/1, Fa0/2–Fa0/2 | Future Po1 (Layer 3, LACP) |
+| ACC-4 ↔ DIST-2 (×2) | Fa0/2, Fa0/3 | DIST-2 Fa0/7, Fa0/8 | Po4 (PAgP), built Sprint 3 |
+| DIST-1 ↔ DIST-2 (×2) | - | Fa0/1–Fa0/1, Fa0/2–Fa0/2 | Po1 (Layer 3, LACP), built Sprint 3 |
 | DIST-1 to router | - | DIST-1 Gi0/1 | Router Gig0/0/0, routed uplink, HSRP tracked |
 | DIST-2 to router | - | DIST-2 Gi0/1 | Router Gig0/0/1, routed uplink, HSRP tracked |
 
-Hostnames are not yet set (CDP shows every device as "Switch"); they will follow the naming convention in Sprint 2.
+Hostnames were set during the Sprint 2 base build and follow design/naming-convention.md.
