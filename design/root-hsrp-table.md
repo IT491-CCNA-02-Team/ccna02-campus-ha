@@ -64,3 +64,17 @@ VLANs 99 and 999 are on all four access switches. Each department VLAN spans two
 | ACC-2 | 10, 30, 99, 999 | 999 |
 | ACC-3 (incl. Po3) | 30, 40, 99, 999 | 999 |
 | ACC-4 (incl. Po4) | 20, 40, 99, 999 | 999 |
+
+## Static routes
+
+| Device | Destination network | Subnet mask | Next hop | Purpose |
+|---|---|---|---|---|
+| R-EDGE | 172.16.0.0 | 255.255.0.0 | 172.16.255.1 (DIST-1) | Route traffic toward campus VLANs through DIST-1 |
+| R-EDGE | 172.16.0.0 | 255.255.0.0 | 172.16.255.5 (DIST-2) | Route traffic toward campus VLANs through DIST-2 |
+| DIST-1 | 0.0.0.0 | 0.0.0.0 | 172.16.255.2 (R-EDGE) | Forward traffic for unknown destinations to R-EDGE |
+| DIST-2 | 0.0.0.0 | 0.0.0.0 | 172.16.255.6 (R-EDGE) | Forward traffic for unknown destinations to R-EDGE |
+
+R-EDGE uses two equal-cost static routes to the campus
+network (172.16.0.0/16). Each distribution switch uses
+a default static route pointing to its directly connected
+R-EDGE interface.
