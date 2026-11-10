@@ -22,11 +22,13 @@ Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco,
 
 | VLAN | HSRP active (= STP root) | Group | Virtual IP | Active priority | Standby priority | Preempt | Tracked interface / decrement |
 |---|---|---|---|---|---|---|---|
-| 10 | DIST-1 |10|172.16.10.1| 110 | 100 | Yes | Gi0/1 / 20 |
-| 20 | DIST-2 |20|172.16.20.1| 110 | 100 | Yes | Gi0/1 / 20 |
-| 30 | DIST-1 |30|172.16.30.1| 110 | 100 | Yes | Gi0/1 / 20 |
-| 40 | DIST-2 |40|172.16.40.1| 110 | 100 | Yes | Gi0/1 / 20 |
-| 99 | DIST-1 |99|172.16.99.1| 110 | 100 | Yes | Gi0/1 / 20 |
+| 10 | DIST-1 |10|172.16.10.1| 105 | 100 | Yes | Gi0/1 / 10 |
+| 20 | DIST-2 |20|172.16.20.1| 105 | 100 | Yes | Gi0/1 / 10 |
+| 30 | DIST-1 |30|172.16.30.1| 105 | 100 | Yes | Gi0/1 / 10 |
+| 40 | DIST-2 |40|172.16.40.1| 105 | 100 | Yes | Gi0/1 / 10 |
+| 99 | DIST-1 |99|172.16.99.1| 105 | 100 | Yes | Gi0/1 / 10 |
+
+**Tracking change (Nov 10, 2026):** the design originally used active priority 110 with a tracking decrement of 20. Packet Tracer only accepts `standby <group> track GigabitEthernet0/1` with no decrement, so the decrement is always the default of 10. With 110, a failed uplink would drop the active switch to 100, tying the standby, and the tie would go to the higher IP (DIST-2), so failover would not work for VLANs 20 and 40. The active priority was lowered to 105: a failed uplink drops it to 95, below the standby's 100, so the standby takes over in every VLAN.
 
 **Rule:** the HSRP active router must equal the STP primary root for every VLAN in the final configuration. VLAN 999 carries no traffic and has no HSRP group.
 
