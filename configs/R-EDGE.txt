@@ -1,4 +1,4 @@
-Router#show running-config
+R-EDGE#show running-config
 Building configuration...
 
 Current configuration : 789 bytes
@@ -8,7 +8,7 @@ no service timestamps log datetime msec
 no service timestamps debug datetime msec
 no service password-encryption
 !
-hostname Router
+hostname R-EDGE
 !
 !
 !
@@ -59,8 +59,8 @@ interface GigabitEthernet0/0/2
  shutdown
 !
 ip classless
-ip route 172.16.0.0 255.255.0.0 172.16.255.1 
-ip route 172.16.0.0 255.255.0.0 172.16.255.5 
+ip route 172.16.0.0 255.255.0.0 172.16.255.1
+ip route 172.16.0.0 255.255.0.0 172.16.255.5
 !
 ip flow-export version 9
 !

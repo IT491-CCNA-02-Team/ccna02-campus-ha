@@ -1,0 +1,38 @@
+HSRP tracking fix check (preview of T-10), DIST-2 router uplink
+Run Nov 10, 2026 by Adam Soto, after setting the active HSRP priority to 105.
+This is the configurer's check. The formal T-10 test (3 timed runs) is run by the Test and QA Lead in Sprint 4.
+
+Why: Packet Tracer only accepts "standby <group> track GigabitEthernet0/1" with no decrement value.
+The original design (active 110, decrement 20) could not be configured. With the default decrement,
+110 would drop to 100 on an uplink failure and tie the standby; the tie goes to the higher IP (DIST-2),
+so VLANs 20 and 40 would not fail over. Active priority was changed to 105 (105 - 10 = 95 < 100).
+
+1. Default decrement confirmed (DIST-2, show standby, every group):
+    Track interface GigabitEthernet0/1 state Up decrement 10
+
+2. DIST-2 Gi0/1 shut down. DIST-2 show standby brief:
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   90  P Standby  172.16.10.2     local           172.16.10.1
+Vl20        20   95  P Listen   172.16.20.3     172.16.20.2     172.16.20.1
+Vl30        30   90  P Standby  172.16.30.2     local           172.16.30.1
+Vl40        40   95  P Listen   unknown         172.16.40.2     172.16.40.1
+Vl99        99   90  P Standby  172.16.99.2     local           172.16.99.1
+
+   DIST-1 show standby brief (took over VLANs 20 and 40):
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   105 P Active   local           172.16.10.3     172.16.10.1
+Vl20        20   100 P Active   local           172.16.20.3     172.16.20.1
+Vl30        30   105 P Active   local           172.16.30.3     172.16.30.1
+Vl40        40   100 P Active   local           172.16.40.3     172.16.40.1
+Vl99        99   105 P Active   local           172.16.99.3     172.16.99.1
+
+3. DIST-2 Gi0/1 no shutdown. DIST-2 show standby brief (preempt took 20 and 40 back):
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   100 P Standby  172.16.10.2     local           172.16.10.1
+Vl20        20   105 P Active   local           172.16.20.2     172.16.20.1
+Vl30        30   100 P Standby  172.16.30.2     local           172.16.30.1
+Vl40        40   105 P Active   local           172.16.40.2     172.16.40.1
+Vl99        99   100 P Standby  172.16.99.2     local           172.16.99.1
+
+Result: failover and preemptive restore both work with active priority 105.
+The test was run in a working copy and closed without saving; the committed .pkt has Gi0/1 up.

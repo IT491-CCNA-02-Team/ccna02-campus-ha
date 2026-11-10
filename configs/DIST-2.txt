@@ -161,7 +161,7 @@ interface Vlan20
  mac-address 0005.5ed0.bc02
  ip address 172.16.20.3 255.255.255.0
  standby 20 ip 172.16.20.1
- standby 20 priority 110
+ standby 20 priority 105
  standby 20 preempt
  standby 20 track GigabitEthernet0/1
 !
@@ -176,7 +176,7 @@ interface Vlan40
  mac-address 0005.5ed0.bc04
  ip address 172.16.40.3 255.255.255.0
  standby 40 ip 172.16.40.1
- standby 40 priority 110
+ standby 40 priority 105
  standby 40 preempt
  standby 40 track GigabitEthernet0/1
 !
@@ -188,7 +188,7 @@ interface Vlan99
  standby 99 track GigabitEthernet0/1
 !
 ip classless
-ip route 0.0.0.0 0.0.0.0 172.16.255.6 
+ip route 0.0.0.0 0.0.0.0 172.16.255.6
 !
 ip flow-export version 9
 !
