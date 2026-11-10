@@ -1,0 +1,36 @@
+DIST-2#show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol 
+Port-channel1          172.16.254.2    YES manual up                    up 
+Port-channel4          unassigned      YES unset  up                    up 
+FastEthernet0/1        unassigned      YES unset  up                    up 
+FastEthernet0/2        unassigned      YES unset  up                    up 
+FastEthernet0/3        unassigned      YES unset  down                  down 
+FastEthernet0/4        unassigned      YES unset  up                    up 
+FastEthernet0/5        unassigned      YES unset  up                    up 
+FastEthernet0/6        unassigned      YES unset  up                    up 
+FastEthernet0/7        unassigned      YES unset  up                    up 
+FastEthernet0/8        unassigned      YES unset  up                    up 
+FastEthernet0/9        unassigned      YES unset  down                  down 
+FastEthernet0/10       unassigned      YES unset  down                  down 
+FastEthernet0/11       unassigned      YES unset  down                  down 
+FastEthernet0/12       unassigned      YES unset  down                  down 
+FastEthernet0/13       unassigned      YES unset  down                  down 
+FastEthernet0/14       unassigned      YES unset  down                  down 
+FastEthernet0/15       unassigned      YES unset  down                  down 
+FastEthernet0/16       unassigned      YES unset  down                  down 
+FastEthernet0/17       unassigned      YES unset  down                  down 
+FastEthernet0/18       unassigned      YES unset  down                  down 
+FastEthernet0/19       unassigned      YES unset  down                  down 
+FastEthernet0/20       unassigned      YES unset  down                  down 
+FastEthernet0/21       unassigned      YES unset  down                  down 
+FastEthernet0/22       unassigned      YES unset  down                  down 
+FastEthernet0/23       unassigned      YES unset  down                  down 
+FastEthernet0/24       unassigned      YES unset  down                  down 
+GigabitEthernet0/1     172.16.255.5    YES manual up                    up 
+GigabitEthernet0/2     unassigned      YES unset  down                  down 
+Vlan1                  unassigned      YES unset  administratively down down 
+Vlan10                 172.16.10.3     YES manual up                    up 
+Vlan20                 172.16.20.3     YES manual up                    up 
+Vlan30                 172.16.30.3     YES manual up                    up 
+Vlan40                 172.16.40.3     YES manual up                    up 
+Vlan99                 172.16.99.3     YES manual up                    up
