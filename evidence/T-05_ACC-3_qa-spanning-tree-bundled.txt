@@ -1,0 +1,78 @@
+ACC-3#show spanning-tree
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        12
+             Port        27(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798  (priority 32768 sys-id-ext 30)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.27   P2p
+Fa0/3            Desg FWD 19        128.3    P2p
+Fa0/11           Desg FWD 19        128.11   P2p
+
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Desg FWD 12        128.27   P2p
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/13           Desg FWD 19        128.13   P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+
+VLAN0099
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20579
+             Address     0001.C765.9561
+             Cost        12
+             Port        27(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32867  (priority 32768 sys-id-ext 99)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.27   P2p
+Fa0/3            Desg FWD 19        128.3    P2p
+
+VLAN0999
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    21479
+             Address     0001.C765.9561
+             Cost        12
+             Port        27(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    33767  (priority 32768 sys-id-ext 999)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.27   P2p
+Fa0/3            Desg FWD 19        128.3    P2p
+
+ACC-3#
+ACC-3#

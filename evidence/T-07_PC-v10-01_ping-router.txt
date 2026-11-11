@@ -1,0 +1,41 @@
+C:\>ping 172.16.255.2
+
+Pinging 172.16.255.2 with 32 bytes of data:
+
+Request timed out.
+Reply from 172.16.255.2: bytes=32 time<1ms TTL=254
+Request timed out.
+Reply from 172.16.255.2: bytes=32 time=9ms TTL=254
+
+Ping statistics for 172.16.255.2:
+    Packets: Sent = 4, Received = 2, Lost = 2 (50% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 9ms, Average = 4ms
+
+C:\>ping 172.16.255.2
+
+Pinging 172.16.255.2 with 32 bytes of data:
+
+Request timed out.
+Reply from 172.16.255.2: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.2: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.2: bytes=32 time<1ms TTL=254
+
+Ping statistics for 172.16.255.2:
+    Packets: Sent = 4, Received = 3, Lost = 1 (25% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+C:\>ping 172.16.255.2
+
+Pinging 172.16.255.2 with 32 bytes of data:
+
+Reply from 172.16.255.2: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.2: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.2: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.2: bytes=32 time<1ms TTL=254
+
+Ping statistics for 172.16.255.2:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
