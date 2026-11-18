@@ -1,0 +1,249 @@
+T-11 / C-01 — ACC-1 Fa0/1 uplink failure
+========================================
+Test PC: PC1 (VLAN 10)
+Ping target: 172.16.10.1 (HSRP virtual gateway)
+Failed element: ACC-1 FastEthernet0/1 (to DIST-1)
+Mode: Packet Tracer Realtime; continuous ping (-t)
+
+RESULTS
+Run 1: 0 lost pings (45 sent, 45 received)
+Run 2: 1 lost ping (19 sent, 18 received)
+Run 3: 1 lost ping (22 sent, 21 received)
+Range: 0 to 1 lost pings
+
+STP PREDICTION / OBSERVATION (VLAN 10)
+Before failure: ACC-1 root port Fa0/1; root path cost 19.
+Predicted after failure: ACC-1 root port Fa0/2; root path cost 57.
+Observed after failure: ACC-1 root port Fa0/2; root path cost 57.
+After restoration: ACC-1 root port Fa0/1; root path cost 19.
+Root-port prediction matched? YES.
+
+EXPLANATION
+When ACC-1 FastEthernet0/1 (the direct uplink to DIST-1) was shut down,
+Rapid-PVST selected FastEthernet0/2 as ACC-1's new VLAN 10 root port.
+The root path cost increased from 19 to 57, consistent with the longer
+alternate route predicted in the convergence matrix. PC1 continued
+reaching the VLAN 10 HSRP virtual gateway at 172.16.10.1, with 0, 1,
+and 1 lost pings across the three runs. After restoring Fa0/1, ACC-1
+returned to its preferred root port Fa0/1 at cost 19. The observed
+root-port change and cost match Adam's prediction. The ACC-1 output
+alone does not independently verify every intermediate hop.
+
+PING OUTPUTS
+===============================================================
+RUN 1 — PC1 COMMAND PROMPT
+C:\>ping -t 172.16.10.1
+
+Pinging 172.16.10.1 with 32 bytes of data:
+
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time2ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time12ms TTL=255
+Reply from 172.16.10.1: bytes=32 time1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time10ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time16ms TTL=255
+Reply from 172.16.10.1: bytes=32 time1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time17ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.10.1:
+    Packets: Sent = 45, Received = 45, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 17ms, Average = 1ms
+
+Control-C
+^C
+
+RUN 2 — PC1 COMMAND PROMPT
+C:\>ping -t 172.16.10.1
+
+Pinging 172.16.10.1 with 32 bytes of data:
+
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Reply from 172.16.10.1: bytes=32 time18ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.10.1:
+    Packets: Sent = 19, Received = 18, Lost = 1 (6% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 18ms, Average = 1ms
+
+Control-C
+^C
+
+RUN 3 — PC1 COMMAND PROMPT
+C:\>ping -t 172.16.10.1
+
+Pinging 172.16.10.1 with 32 bytes of data:
+
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Reply from 172.16.10.1: bytes=32 time1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.10.1:
+    Packets: Sent = 22, Received = 21, Lost = 1 (5% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 1ms, Average = 0ms
+
+Control-C
+^C
+
+SPANNING-TREE OUTPUTS
+=================================================================
+RUN 1 — ACC-1 show spanning-tree vlan 10, DURING Fa0/1 shutdown:
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20490
+             Address     0001.C765.9561
+             Cost        57
+             Port        2 (FastEthernet0/2)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32778 (priority 32768 sys-id-ext 10)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- ----------------
+Fa0/2               Root FWD 19        128.2    P2p
+Fa0/10              Desg FWD 19        128.10   P2p
+Fa0/11              Desg FWD 19        128.11   P2p
+Fa0/12              Desg FWD 19        128.12   P2p
+
+RUN 1 — ACC-1 show spanning-tree vlan 10, AFTER restoration:
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20490
+             Address     0001.C765.9561
+             Cost        19
+             Port        1 (FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32778 (priority 32768 sys-id-ext 10)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- ----------------
+Fa0/2               Desg FWD 19        128.2    P2p
+Fa0/1               Root FWD 19        128.1    P2p
+Fa0/10              Desg FWD 19        128.10   P2p
+Fa0/11              Desg FWD 19        128.11   P2p
+Fa0/12              Desg FWD 19        128.12   P2p
+
+RUN 2 — ACC-1 show spanning-tree vlan 10, AFTER restoration:
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20490
+             Address     0001.C765.9561
+             Cost        19
+             Port        1 (FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32778 (priority 32768 sys-id-ext 10)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- ----------------
+Fa0/2               Desg FWD 19        128.2    P2p
+Fa0/1               Root FWD 19        128.1    P2p
+Fa0/10              Desg FWD 19        128.10   P2p
+Fa0/11              Desg FWD 19        128.11   P2p
+Fa0/12              Desg FWD 19        128.12   P2p
+
+RUN 3 — ACC-1 show spanning-tree vlan 10, AFTER restoration:
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20490
+             Address     0001.C765.9561
+             Cost        19
+             Port        1 (FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32778 (priority 32768 sys-id-ext 10)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- ----------------
+Fa0/2               Desg FWD 19        128.2    P2p
+Fa0/1               Root FWD 19        128.1    P2p
+Fa0/10              Desg FWD 19        128.10   P2p
+Fa0/11              Desg FWD 19        128.11   P2p
+Fa0/12              Desg FWD 19        128.12   P2p
