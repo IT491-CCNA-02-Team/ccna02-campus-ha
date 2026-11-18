@@ -1,0 +1,24 @@
+Test: C-01
+Scenario: ACC-1 Fa0/1 uplink failure
+Test PC: PC1 (VLAN 10)
+Ping target: 172.16.10.1
+
+Run 1: 0 lost pings
+Run 2: 1 lost ping
+Run 3: 1 lost ping
+
+Range: 0 to 1 lost pings
+
+Predicted root port: Fa0/2
+Observed root port: Fa0/2
+Predicted root path cost: 57
+Observed root path cost: 57
+
+Matches Adam's root-port prediction: Yes
+
+Explanation:
+When ACC-1 Fa0/1 was shut down, Rapid-PVST
+selected Fa0/2 as the new root port for VLAN 10.
+The root path cost increased from 19 to 57.
+After restoring Fa0/1, the original root port
+and path cost were restored.
