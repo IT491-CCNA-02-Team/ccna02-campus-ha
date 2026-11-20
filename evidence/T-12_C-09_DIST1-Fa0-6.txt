@@ -1,0 +1,119 @@
+Test: T-12   Scenario: C-09   Tester: Joshua Ciffer   Date: Nov 20, 2026  
+
+Failed element: DIST-1 Fa0/6 (one member of Po3, L2)
+Test PC: PC6 (VLAN 30)   Ping Target: 172.16.30.1
+Run 1: 0 lost pings (0 failover / 0 restore)
+Run 2: 0 lost pings (0 failover / 0 restore)
+Run 3: 0 lost pings (0 failover / 0 restore)
+Range: 0-0
+Matches?: Yes
+
+======================================================================
+RUN 1 - PING OUTPUT (PC6 -> 172.16.30.1)
+======================================================================
+Cisco Packet Tracer PC Command Line 1.0
+C:\>ping -t 172.16.30.1
+
+Pinging 172.16.30.1 with 32 bytes of data:
+
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+[... 603 additional replies; 0 Request timed out ...]
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.30.1:
+    Packets: Sent = 606, Received = 606, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 17ms, Average = 0ms
+
+======================================================================
+RUN 1 - EXTRA CLI CAPTURES (WHILE DIST-1 Fa0/6 WAS SHUT DOWN)
+======================================================================
+--- DIST-1: show etherchannel summary ---
+DIST-1#show etherchannel summary
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 2
+Number of aggregators:           2
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+1      Po1(RU)           LACP   Fa0/1(P) Fa0/2(P) 
+3      Po3(SU)           LACP   Fa0/6(D) Fa0/7(P) 
+
+--- DIST-2: show spanning-tree vlan 99 ---
+DIST-2#show spanning-tree vlan 99
+VLAN0099
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20579
+             Address     0001.C765.9561
+             Cost        31
+             Port        6(FastEthernet0/6)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24675  (priority 24576 sys-id-ext 99)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/4            Altn BLK 19        128.4    P2p
+Fa0/6            Root FWD 19        128.6    P2p
+Fa0/5            Altn BLK 19        128.5    P2p
+Po4              Altn BLK 12        128.28   P2p
+
+======================================================================
+RUN 2 - PING OUTPUT (PC6 -> 172.16.30.1)
+======================================================================
+Cisco Packet Tracer PC Command Line 1.0
+C:\>ping -t 172.16.30.1
+
+Pinging 172.16.30.1 with 32 bytes of data:
+
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=2ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=3ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=2ms TTL=255
+
+Ping statistics for 172.16.30.1:
+    Packets: Sent = 524, Received = 524, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 3ms, Average = 1ms
+
+
+======================================================================
+RUN 3 - PING OUTPUT (PC6 -> 172.16.30.1)
+======================================================================
+Cisco Packet Tracer PC Command Line 1.0
+C:\>ping -t 172.16.30.1
+
+Pinging 172.16.30.1 with 32 bytes of data:
+
+Reply from 172.16.30.1: bytes=32 time=4ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=6ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=2ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=5ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=3ms TTL=255
+
+Ping statistics for 172.16.30.1:
+    Packets: Sent = 713, Received = 713, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 6ms, Average = 2ms
