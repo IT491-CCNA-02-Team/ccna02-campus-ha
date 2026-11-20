@@ -1,0 +1,125 @@
+Test: T-12   Scenario: C-10   Tester: Joshua Ciffer   Date: Nov 20, 2026  
+
+Failed element: DIST-1 Fa0/1 (one member of Po1, L3)
+Test PC: PC1 (VLAN 10)   Ping Target: 172.16.254.2 (DIST-2 Po1 address)
+Run 1: 0 lost pings (2 initial ARP warm-up timeouts excluded per test method)
+Run 2: 0 lost pings
+Run 3: 0 lost pings
+Range: 0-0
+Matches?: Yes
+
+======================================================================
+RUN 1 - PING OUTPUT (PC1 -> 172.16.254.2)
+======================================================================
+Cisco Packet Tracer PC Command Line 1.0
+C:\>ping -t 172.16.254.2
+
+Pinging 172.16.254.2 with 32 bytes of data:
+****NOTE: THESE FIRST 2 REQUEST TIME OUTS DO NOT COUNT
+Request timed out.
+Request timed out.
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+[... 45 additional replies; 0 Request timed out after ARP warm-up ...]
+Reply from 172.16.254.2: bytes=32 time=11ms TTL=255
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.254.2:
+    Packets: Sent = 49, Received = 47, Lost = 2 (5% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 12ms, Average = 0ms
+
+Control-C
+^C
+C:\>
+
+======================================================================
+RUN 1 - EXTRA CLI CAPTURES (WHILE DIST-1 Fa0/1 WAS SHUT DOWN)
+======================================================================
+--- DIST-1: show etherchannel summary ---
+DIST-1#show etherchannel summary
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 2
+Number of aggregators:           2
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+1      Po1(RU)           LACP   Fa0/1(D) Fa0/2(P) 
+3      Po3(SU)           LACP   Fa0/6(P) Fa0/7(P) 
+
+======================================================================
+RUN 2 - PING OUTPUT (PC1 -> 172.16.254.2)
+======================================================================
+Cisco Packet Tracer PC Command Line 1.0
+C:\>ping -t 172.16.254.2
+
+Pinging 172.16.254.2 with 32 bytes of data:
+
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=2ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=3ms TTL=255
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=8ms TTL=255
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=2ms TTL=255
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=5ms TTL=255
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=4ms TTL=255
+
+Ping statistics for 172.16.254.2:
+    Packets: Sent = 62, Received = 62, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 8ms, Average = 1ms
+
+Control-C
+^C
+C:\>
+
+======================================================================
+RUN 3 - PING OUTPUT (PC1 -> 172.16.254.2)
+======================================================================
+Cisco Packet Tracer PC Command Line 1.0
+C:\>ping -t 172.16.254.2
+
+Pinging 172.16.254.2 with 32 bytes of data:
+
+Reply from 172.16.254.2: bytes=32 time=3ms TTL=255
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=6ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=2ms TTL=255
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=9ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=4ms TTL=255
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=7ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=2ms TTL=255
+Reply from 172.16.254.2: bytes=32 time<1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=5ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=1ms TTL=255
+Reply from 172.16.254.2: bytes=32 time=3ms TTL=255
+
+Ping statistics for 172.16.254.2:
+    Packets: Sent = 78, Received = 78, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 9ms, Average = 2ms
+
+Control-C
+^C
+C:\>

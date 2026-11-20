@@ -1,0 +1,172 @@
+Test: T-15   Scenario: C-12   Tester: Joshua Ciffer   Date: Nov 20, 2026  
+
+Failed element: DIST-2 (full chassis reload; active HSRP for VLANs 20/40 and RPVST+ root)
+Test PC: PC9 (VLAN 20)   Ping Target: 172.16.20.1 (VLAN 20 HSRP VIP)
+Run 1: 8 lost pings
+Run 2: 8 lost pings
+Run 3: 8 lost pings
+Range: 8-8
+Matches?: Yes (matches HSRP default 10-second hold timer failover)
+
+======================================================================
+RUN 1 - PING OUTPUT (PC9 -> 172.16.20.1)
+======================================================================
+Cisco Packet Tracer PC Command Line 1.0
+C:\>ping -t 172.16.20.1
+
+Pinging 172.16.20.1 with 32 bytes of data:
+
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.20.1:
+    Packets: Sent = 28, Received = 20, Lost = 8 (29% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+Control-C
+^C
+
+======================================================================
+RUN 1 - EXTRA CLI CAPTURES (DIST-1 DURING DIST-2 RELOAD)
+======================================================================
+--- DIST-1: show spanning-tree summary ---
+DIST-1#show spanning-tree summary
+Switch is in rapid-pvst mode
+Root bridge for: default FACULTY STUDENT-LAB ADMIN LIBRARY MGMT NATIVE-UNUSED
+Extended system ID           is enabled
+Portfast Default             is disabled
+PortFast BPDU Guard Default  is disabled
+Portfast BPDU Filter Default is disabled
+Loopguard Default            is disabled
+EtherChannel misconfig guard is disabled
+UplinkFast                   is disabled
+BackboneFast                 is disabled
+Configured Pathcost method used is short
+
+Name                   Blocking Listening Learning Forwarding STP Active
+---------------------- -------- --------- -------- ---------- ----------
+VLAN0001                     9         0        0          1         10
+VLAN0010                     8         0        0          2         10
+VLAN0020                     8         0        0          2         10
+VLAN0030                     8         0        0          2         10
+VLAN0040                     8         0        0          2         10
+VLAN0099                     6         0        0          4         10
+VLAN0999                     6         0        0          4         10
+
+---------------------- -------- --------- -------- ---------- ----------
+7 vlans                     53         0        0         17         70
+
+--- DIST-1: show standby brief ---
+DIST-1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   105 P Active   local           172.16.10.3     172.16.10.1    
+Vl20        20   100 P Active   local           unknown         172.16.20.1    
+Vl30        30   105 P Active   local           172.16.30.3     172.16.30.1    
+Vl40        40   100 P Active   local           unknown         172.16.40.1    
+Vl99        99   105 P Active   local           172.16.99.3     172.16.99.1    
+
+======================================================================
+RUN 2 - PING OUTPUT (PC9 -> 172.16.20.1)
+======================================================================
+Cisco Packet Tracer PC Command Line 1.0
+C:\>ping -t 172.16.20.1
+
+Pinging 172.16.20.1 with 32 bytes of data:
+
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.20.1:
+    Packets: Sent = 17, Received = 9, Lost = 8 (48% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 1ms, Average = 0ms
+
+Control-C
+^C
+
+======================================================================
+RUN 3 - PING OUTPUT (PC9 -> 172.16.20.1)
+======================================================================
+Cisco Packet Tracer PC Command Line 1.0
+C:\>ping -t 172.16.20.1
+
+Pinging 172.16.20.1 with 32 bytes of data:
+
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=3ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.20.1:
+    Packets: Sent = 26, Received = 18, Lost = 8 (31% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 3ms, Average = 0ms
+
+Control-C
+^C
