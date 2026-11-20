@@ -1,13 +1,11 @@
-
-
-DIST-1#
+DIST-1#enable
 DIST-1#show standby brief
                      P indicates configured to preempt.
                      |
 Interface   Grp  Pri P State    Active          Standby         Virtual IP
-Vl10        10   110 P Active   local           172.16.10.3     172.16.10.1    
+Vl10        10   105 P Active   local           172.16.10.3     172.16.10.1    
 Vl20        20   100 P Standby  172.16.20.3     local           172.16.20.1    
-Vl30        30   110 P Active   local           172.16.30.3     172.16.30.1    
+Vl30        30   105 P Active   local           172.16.30.3     172.16.30.1    
 Vl40        40   100 P Standby  172.16.40.3     local           172.16.40.1    
-Vl99        99   110 P Active   local           172.16.99.3     172.16.99.1    
+Vl99        99   105 P Active   local           172.16.99.3     172.16.99.1    
 DIST-1#

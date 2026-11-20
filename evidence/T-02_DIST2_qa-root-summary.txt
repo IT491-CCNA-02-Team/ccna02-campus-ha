@@ -1,0 +1,28 @@
+DIST-2#
+DIST-2#show spanning-tree summary
+Switch is in rapid-pvst mode
+Root bridge for: default STUDENT-LAB LIBRARY
+Extended system ID           is enabled
+Portfast Default             is disabled
+PortFast BPDU Guard Default  is disabled
+Portfast BPDU Filter Default is disabled
+Loopguard Default            is disabled
+EtherChannel misconfig guard is disabled
+UplinkFast                   is disabled
+BackboneFast                 is disabled
+Configured Pathcost method used is short
+
+Name                   Blocking Listening Learning Forwarding STP Active
+---------------------- -------- --------- -------- ---------- ----------
+VLAN0001                     7         0        0          3         10
+VLAN0010                     9         0        0          1         10
+VLAN0020                     8         0        0          2         10
+VLAN0030                     9         0        0          1         10
+VLAN0040                     8         0        0          2         10
+VLAN0099                     9         0        0          1         10
+VLAN0999                     9         0        0          1         10
+
+---------------------- -------- --------- -------- ---------- ----------
+7 vlans                     59         0        0         11         70
+
+DIST-2#

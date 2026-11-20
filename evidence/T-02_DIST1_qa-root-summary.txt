@@ -1,0 +1,28 @@
+DIST-1#
+DIST-1#show spanning-tree summary
+Switch is in rapid-pvst mode
+Root bridge for: default FACULTY ADMIN MGMT NATIVE-UNUSED
+Extended system ID           is enabled
+Portfast Default             is disabled
+PortFast BPDU Guard Default  is disabled
+Portfast BPDU Filter Default is disabled
+Loopguard Default            is disabled
+EtherChannel misconfig guard is disabled
+UplinkFast                   is disabled
+BackboneFast                 is disabled
+Configured Pathcost method used is short
+
+Name                   Blocking Listening Learning Forwarding STP Active
+---------------------- -------- --------- -------- ---------- ----------
+VLAN0001                     7         0        0          3         10
+VLAN0010                     8         0        0          2         10
+VLAN0020                     9         0        0          1         10
+VLAN0030                     8         0        0          2         10
+VLAN0040                     9         0        0          1         10
+VLAN0099                     6         0        0          4         10
+VLAN0999                     6         0        0          4         10
+
+---------------------- -------- --------- -------- ---------- ----------
+7 vlans                     53         0        0         17         70
+
+DIST-1#
