@@ -1,0 +1,29 @@
+T-08 — HSRP Traffic Path Comparison
+
+Misaligned Configuration
+
+VLAN: 10
+
+STP Root: DIST-1
+
+HSRP Active: DIST-2
+
+Observed Path: PC1 → ACC-1 → DIST-1 → ACC-2 → DIST-2
+
+Intermediate Switch Hops: 3
+
+Aligned Configuration
+
+VLAN: 10
+
+STP Root: DIST-1
+
+HSRP Active: DIST-1
+
+Observed Path: PC1 → ACC-1 → DIST-1
+
+Intermediate Switch Hops: 1
+
+Explanation
+
+When HSRP was misaligned with STP, traffic from PC1 had to travel through additional switches to reach DIST-2, the Active gateway. After aligning HSRP with STP, DIST-1 became both the STP root and Active gateway, allowing traffic to take a more direct path. This reduced the number of intermediate switch hops from three to one and demonstrated why aligning HSRP with STP can improve network efficiency.

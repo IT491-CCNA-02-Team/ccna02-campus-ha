@@ -1,0 +1,85 @@
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20490
+             Address     0001.C765.9561
+             Cost        19
+             Port        1(FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/10           Desg FWD 19        128.10   P2p
+Fa0/11           Desg FWD 19        128.11   P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+Fa0/1            Root FWD 19        128.1    P2p
+Fa0/2            Desg FWD 19        128.2    P2p
+
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        2(FastEthernet0/2)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32788  (priority 32768 sys-id-ext 20)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/13           Desg FWD 19        128.13   P2p
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/2            Root FWD 19        128.2    P2p
+
+VLAN0099
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20579
+             Address     0001.C765.9561
+             Cost        19
+             Port        1(FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32867  (priority 32768 sys-id-ext 99)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/1            Root FWD 19        128.1    P2p
+Fa0/2            Desg FWD 19        128.2    P2p
+
+VLAN0999
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    21479
+             Address     0001.C765.9561
+             Cost        19
+             Port        1(FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    33767  (priority 32768 sys-id-ext 999)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/1            Root FWD 19        128.1    P2p
+Fa0/2            Desg FWD 19        128.2    P2p
+
+
+Verification Notes:
+ACC-1 Fa0/10, Fa0/11, Fa0/12, and Fa0/13 are in Designated Forwarding (Desg FWD) state.
+
+PortFast and BPDU Guard are configured on these PC-facing ports, as confirmed by show running-config.
+
+Packet Tracer displays P2p instead of P2p Edge in the show spanning-tree output. Therefore, the P2p Edge display requirement could not be confirmed.
+
+The uplink root ports are Fa0/1 for VLANs 10, 99, and 999, and Fa0/2 for VLAN 20.

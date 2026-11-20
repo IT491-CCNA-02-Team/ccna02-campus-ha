@@ -1,0 +1,245 @@
+T-11 / C-03 — ACC-2 Fa0/1 uplink failure
+========================================
+Test PC: PC5 (VLAN 30; 172.16.30.102/24)
+Ping target: 172.16.30.1 (HSRP virtual gateway)
+Failed element: ACC-2 FastEthernet0/1 (to DIST-1)
+Mode: Packet Tracer Realtime; continuous ping (-t)
+
+RESULTS
+Run 1: 1 lost ping (13 sent, 12 received; 8% loss as displayed)
+Run 2: 1 lost ping (16 sent, 15 received; 7% loss as displayed)
+Run 3: 2 lost pings (16 sent, 14 received; 13% loss as displayed)
+Range: 1 to 2 lost pings
+Total: 45 sent, 41 received, 4 lost
+
+STP PREDICTION / OBSERVATION (VLAN 30)
+Before failure: ACC-2 root port Fa0/1; root path cost 19.
+Predicted after failure: ACC-2 root port Fa0/2; root path cost 50.
+Observed during Run 1 failure: ACC-2 root port Fa0/2; root path cost 50.
+After restoration (Runs 1, 2 and 3): ACC-2 root port Fa0/1; root path cost 19.
+Root-port prediction matched? YES.
+
+EXPLANATION
+When ACC-2 FastEthernet0/1, the direct uplink toward the VLAN 30 root
+bridge DIST-1, was shut down, Rapid-PVST selected FastEthernet0/2 as
+its alternate root port. The root path cost increased from 19 to 50,
+consistent with the longer alternate route predicted in the convergence
+matrix. PC5 experienced 1, 1 and 2 ping timeouts in the three runs,
+respectively, before communication with the VLAN 30 HSRP gateway resumed.
+After Fa0/1 was restored, ACC-2 again selected Fa0/1 as its root port
+with path cost 19. The observed root-port transition and path cost
+matched the prediction; this STP capture does not independently prove
+every intermediate hop along the alternate path.
+
+PING OUTPUTS
+===============================================================
+RUN 1 — PC5 COMMAND PROMPT
+C:\>ping -t 172.16.30.1
+
+Pinging 172.16.30.1 with 32 bytes of data:
+
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time2ms TTL=255
+Reply from 172.16.30.1: bytes=32 time1ms TTL=255
+Request timed out.
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.30.1:
+    Packets: Sent = 13, Received = 12, Lost = 1 (8% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 2ms, Average = 0ms
+
+Control-C
+^C
+C:\>
+
+RUN 2 — PC5 COMMAND PROMPT
+C:\>ping -t 172.16.30.1
+
+Pinging 172.16.30.1 with 32 bytes of data:
+
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time2ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time7ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.30.1:
+    Packets: Sent = 16, Received = 15, Lost = 1 (7% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 7ms, Average = 0ms
+
+Control-C
+^C
+C:\>
+
+RUN 3 — PC5 COMMAND PROMPT
+C:\>ping -t 172.16.30.1
+
+Pinging 172.16.30.1 with 32 bytes of data:
+
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Reply from 172.16.30.1: bytes=32 time11ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time13ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.30.1:
+    Packets: Sent = 16, Received = 14, Lost = 2 (13% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 13ms, Average = 1ms
+
+Control-C
+^C
+C:\>
+
+SPANNING-TREE OUTPUTS
+===============================================================
+BASELINE — BEFORE FAILURE
+ACC-2#show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        19
+             Port        1 (FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798 (priority 32768 sys-id-ext 30)
+             Address     000C.85B5.09B6
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- ----------------
+Fa0/1               Root FWD 19        128.1    P2p
+Fa0/2               Desg FWD 19        128.2    P2p
+Fa0/12              Desg FWD 19        128.12   P2p
+Fa0/13              Desg FWD 19        128.13   P2p
+
+ACC-2#
+
+RUN 1 — DURING FAILURE (Fa0/1 SHUT DOWN)
+ACC-2#show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        50
+             Port        2 (FastEthernet0/2)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798 (priority 32768 sys-id-ext 30)
+             Address     000C.85B5.09B6
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- ----------------
+Fa0/2               Root FWD 19        128.2    P2p
+Fa0/12              Desg FWD 19        128.12   P2p
+Fa0/13              Desg FWD 19        128.13   P2p
+
+ACC-2#
+
+RUN 1 — AFTER RESTORATION (Fa0/1 UP)
+ACC-2#show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        19
+             Port        1 (FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798 (priority 32768 sys-id-ext 30)
+             Address     000C.85B5.09B6
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- ----------------
+Fa0/1               Root FWD 19        128.1    P2p
+Fa0/2               Desg FWD 19        128.2    P2p
+Fa0/12              Desg FWD 19        128.12   P2p
+Fa0/13              Desg FWD 19        128.13   P2p
+
+ACC-2#
+
+RUN 2 — AFTER RESTORATION (Fa0/1 UP)
+ACC-2#show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        19
+             Port        1 (FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798 (priority 32768 sys-id-ext 30)
+             Address     000C.85B5.09B6
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- ----------------
+Fa0/1               Root FWD 19        128.1    P2p
+Fa0/2               Desg FWD 19        128.2    P2p
+Fa0/12              Desg FWD 19        128.12   P2p
+Fa0/13              Desg FWD 19        128.13   P2p
+
+ACC-2#
+
+RUN 3 — AFTER RESTORATION (Fa0/1 UP)
+ACC-2#show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        19
+             Port        1 (FastEthernet0/1)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798 (priority 32768 sys-id-ext 30)
+             Address     000C.85B5.09B6
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- ----------------
+Fa0/1               Root FWD 19        128.1    P2p
+Fa0/2               Desg FWD 19        128.2    P2p
+Fa0/12              Desg FWD 19        128.12   P2p
+Fa0/13              Desg FWD 19        128.13   P2p
+
+ACC-2#
