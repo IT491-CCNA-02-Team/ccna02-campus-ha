@@ -74,6 +74,11 @@ interface FastEthernet0/18
 interface FastEthernet0/19
 !
 interface FastEthernet0/20
+ description TEST-BPDUGUARD
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/21
 !
