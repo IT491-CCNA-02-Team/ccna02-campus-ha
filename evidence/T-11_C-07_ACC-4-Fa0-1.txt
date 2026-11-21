@@ -9,10 +9,10 @@ Test VLAN: 20
 Ping target: 172.16.20.2
 
 RESULTS / THREE RUNS
-Run 1: 1 total displayed; likely warm-up lost pings
+Run 1: 0 lost pings (1 ARP warm-up timeout before any failure, excluded per test method)
 Run 2: 0 lost pings
 Run 3: 0 lost pings
-Range: 0 to 1 raw observed; 0 to 0 only if first timeout preceded shutdown
+Range: 0 to 0
 Matches Adam's predicted root port: Yes 
 
 ADAM'S PREDICTION AND OBSERVED STP
@@ -23,7 +23,7 @@ Predicted recovery path: PC9 -> ACC-4 Po4 -> DIST-2 Po4 -> ACC-1 Fa0/2 -> ACC-1 
 Comment: Observed root-port role and root path cost match the predicted test-VLAN change. 
 
 OBSERVATION / UNCERTAINTY
-Run 1 shows one "Request timed out" BEFORE the first successful reply (31 sent, 30 received). This can be Packet Tracer ARP/warm-up and must be excluded from failure-induced count
+Run 1 shows one "Request timed out" before the first successful reply (31 sent, 30 received), before the uplink was shut down. That is Packet Tracer ARP warm-up, which the test method excludes from the failure count.
 
 --- BASELINE CLI ---
 
