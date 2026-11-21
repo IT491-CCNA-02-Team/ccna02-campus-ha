@@ -1,0 +1,248 @@
+T-11 / C-08 - ACCESS UPLINK FAILURE AND RAPID PVST+ CONVERGENCE
+======================================================================
+
+TEST DETAILS
+Scenario: C-08
+Failed element: ACC-4 Po4 (Fa0/2 and Fa0/3, to DIST-2)
+Test PC: PC9
+Test VLAN: 20
+Ping target: 172.16.20.1
+
+RESULTS / THREE RUNS
+Run 1: 0 lost pings
+Run 2: 0 lost pings
+Run 3: 0 lost pings
+Range: 0 to 0
+Matches Adam's predicted root port: Yes 
+
+ADAM'S PREDICTION AND OBSERVED STP
+Original root port: Po4 Root FWD, root path cost 12
+Observed failure-state root port: Fa0/1 Root FWD, root path cost 57
+Predicted recovery path: ACC-4 Fa0/1 -> DIST-1 Fa0/8 -> DIST-1 Fa0/4 -> ACC-1 Fa0/1 -> ACC-1 Fa0/2 -> DIST-2 Fa0/4
+Comment: Observed root-port role and root path cost match the predicted test-VLAN change. 
+
+
+OBSERVATION 
+After restoring both Fa0/2 and Fa0/3, Po4 returned to SU with both member ports P, and the root path cost returned to 12.
+
+--- BASELINE CLI  ---
+AcC-4#show etherchannel summary
+Flags: D - down P - in port-channel
+I - stand-alone s - suspended
+H - Hot-standby (LACP only)
+R - Layer3 S - Layer2
+U - in use £ - failed to allocate aggregator
+u - unsuitable for bundling
+w - waiting to be aggregated
+a - default port
+Number of channel-groups in use: 1
+Number of aggregators: 1
+Group Port-channel Protocol Ports
+------4-------------4-----------4--------------------------- == == === ----- ===
+4 Po4 (SU) PAgP Fa0/2(P) Fa0/3(P)
+ACC-4#show spanning-tree vlan 20
+VLAN0020
+Spanning tree enabled protocol rstp
+Root ID Priority 20500
+Address 0005.5ED0.BC54
+Cost 12
+Port 27 (Port-channel4)
+Hello Time 2 sec Max Age 20 sec Forward Delay 15 sec
+Bridge ID Priority 32788 (priority 32768 sys-id-ext 20)
+Address 00DO0.5877.51C9
+Hello Time 2 sec Max Age 20 sec Forward Delay 15 sec
+Aging Time 20
+Interface Role Sts Cost Prio.Nbr Type
+Fa0/1 Desg FWD 19 128.1 P2p
+Fa0/11 Desg FWD 19 128.11 P2p
+Fa0/12 Desg FWD 19 128.12 P2p
+Po4 Root FWD 12 128.27 P2p
+ACC-4#
+
+--- RUN 1 - PING OUTPUT ---
+
+C:\>ping -t 172.16.20.1
+Pinging 172.16.20.1 with 32 bytes of data:
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Ping statistics for 172.16.20.1:
+Packets: Sent = 37, Received = 37, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+Minimum = 0ms, Maximum = 1ms, Average = 0ms
+
+--- RUN 1 - STP / FAILURE CLI ---
+
+AcC-4#show spanning-tree vlan 20
+VLAN0020
+Spanning tree enabled protocol rstp
+Root ID Priority 20500
+Address 0005.5ED0.BC54
+Cost 57
+Port 1(FastEthernet0/1)
+Hello Time 2 sec Max Age 20 sec Forward Delay 15 sec
+Bridge ID Priority 32788 (priority 32768 sys-id-ext 20)
+Address 00DO0.5877.51C9
+Hello Time 2 sec Max Age 20 sec Forward Delay 15 sec
+Aging Time 20
+Interface Role Sts Cost Prio.Nbr Type
+Fa0/1 Root FWD 19 128.1 P2p
+Fa0/11 Desg FWD 19 128.11 P2p
+Fa0/12 Desg FWD 19 128.12 P2p
+ACC-44
+Copy Paste
+
+--- RUN 2 - PING OUTPUT ---
+C:\>ping -t 172.16.20.1
+Pinging 172.16.20.1 with 32 bytes of data:
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=4ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=5ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Ping statistics for 172.16.20.1:
+Packets: Sent = 31, Received = 31, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+Minimum = 0ms, Maximum = 5ms, Average = 0ms
+
+--- RUN 3 - PING OUTPUT ---
+C:\>ping -t 172.16.20.1
+Pinging 172.16.20.1 with 32 bytes of data:
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Ping statistics for 172.16.20.1:
+Packets: Sent = 37, Received = 37, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+Minimum = 0ms, Maximum = 1ms, Average = 0ms
+
+--- AFTER RESTORATION CLI ---
+
+AcC-4#show etherchannel summary
+Flags: D - down P - in port-channel
+I - stand-alone s - suspended
+H - Hot-standby (LACP only)
+R - Layer3 S - Layer2
+U - in use £ - failed to allocate aggregator
+u - unsuitable for bundling
+w - waiting to be aggregated
+a - default port
+Number of channel-groups in use: 1
+Number of aggregators: 1
+Group Port-channel Protocol Ports
+------4-------------4-----------4--------------------------- == == === ------ ===
+4 Po4 (SU) PAgP Fa0/2(P) Fa0/3(P)
+AcC-4#show spanning-tree vlan 20
+SSYS-S5-CONFIG I: Configured from console by console
+VLAN0020
+Spanning tree enabled protocol rstp
+Root ID Priority 20500
+Address 0005.5ED0.BC54
+Cost 12
+Port 27 (Port-channel4)
+Hello Time 2 sec Max Age 20 sec Forward Delay 15 sec
+Bridge ID Priority 32788 (priority 32768 sys-id-ext 20)
+Address 00DO0.5877.51C9
+Hello Time 2 sec Max Age 20 sec Forward Delay 15 sec
+Aging Time 20
+Interface Role Sts Cost Prio.Nbr Type
+Fa0/1 Desg FWD 19 128.1 P2p
+Fa0/11 Desg FWD 19 128.11 P2p
+Fa0/12 Desg FWD 19 128.12 P2p
+Po4 Root FWD 12 128.27 P2p
+aACcCc-44|
+
