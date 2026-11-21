@@ -1,0 +1,122 @@
+SCRUM-32 — T-13: BPDU Guard Trigger Test
+
+Device: ACC-2  
+Test Port: FastEthernet0/20  
+Rogue Switch: ROGUE-SW  
+Test VLAN: 10
+
+1. Before Test — DIST-1 Root Bridge
+
+Command:
+
+show spanning-tree vlan 10
+
+
+Output:
+
+VLAN0010
+Spanning tree enabled protocol rstp
+
+Root ID    Priority    20490
+           Address     0001.C765.9561
+           This bridge is the root
+
+Bridge ID  Priority    20490
+           Address     0001.C765.9561
+
+
+Result: DIST-1 was the root bridge for VLAN 10 before testing.
+
+2. BPDU Guard Trigger
+
+Connected ROGUE-SW Fa0/1 to ACC-2 Fa0/20 using a copper straight-through cable.
+
+ROGUE-SW remained at its default configuration.
+
+ACC-2 console messages:
+
+%LINK-5-CHANGED: Interface FastEthernet0/20, changed state to up
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/20, changed state to up
+
+%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on FastEthernet0/20 (10), with Switch FastEthernet0/1 (1).
+
+%SPANTREE-2-BLOCK_BPDUGUARD: Received BPDU on port FastEthernet0/20 with BPDU Guard enabled. Disabling port.
+
+%PM-4-ERR_DISABLE: bpduguard error detected on 0/20, putting 0/20 in err-disable state
+
+%LINK-5-CHANGED: Interface FastEthernet0/20, changed state to administratively down
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/20, changed state to down
+
+
+3. Verify Err-Disabled State
+
+Command:
+
+show interfaces fa0/20
+
+
+Output:
+
+FastEthernet0/20 is down, line protocol is down (err-disabled)
+Description: TEST-BPDUGUARD
+
+
+Result: BPDU Guard successfully placed Fa0/20 into the err-disabled state.
+
+4. Verify DIST-1 Remained Root
+
+Command:
+
+show spanning-tree vlan 10
+
+
+Output:
+
+VLAN0010
+Spanning tree enabled protocol rstp
+
+Root ID    Priority    20490
+           Address     0001.C765.9561
+           This bridge is the root
+
+
+Result: DIST-1 remained the root bridge for VLAN 10.
+
+5. Recovery
+
+Disconnected the cable between ROGUE-SW and ACC-2.
+
+Commands executed on ACC-2:
+
+configure terminal
+interface fa0/20
+shutdown
+no shutdown
+end
+show interfaces fa0/20
+
+Console messages:
+
+%LINK-5-CHANGED: Interface FastEthernet0/20, changed state to administratively down
+
+%LINK-5-CHANGED: Interface FastEthernet0/20, changed state to down
+
+Verification output:
+
+FastEthernet0/20 is down, line protocol is down (disabled)
+Description: TEST-BPDUGUARD
+
+
+Result: Fa0/20 was no longer err-disabled. The port remained down because the cable was disconnected.
+
+6. Final Result
+
+T-13: PASS
+
+- BPDU Guard detected the Rogue Switch BPDU.
+- ACC-2 Fa0/20 entered the err-disabled state.
+- DIST-1 remained the VLAN 10 root bridge.
+- The Rogue Switch was disconnected.
+- Fa0/20 recovered from the err-disabled state after shutdown/no shutdown.
