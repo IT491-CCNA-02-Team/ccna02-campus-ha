@@ -1,0 +1,70 @@
+Test: T-15   Scenario: C-11   Tester: Joshua Ciffer   Date: Nov 20, 2026   
+
+Failed element: DIST-1 (full chassis reload; active HSRP for VLANs 10/30/99 and RPVST+ root)
+Test PC: PC1 (VLAN 10)   Ping Target: 172.16.10.1 (VLAN 10 HSRP VIP)
+Run 1: 8 lost pings
+Run 2: 8 lost pings
+Run 3: 8 lost pings
+Range: 8-8
+Matches?: Yes (matches HSRP default 10-second hold timer failover)
+
+======================================================================
+RUN 1 - PING OUTPUT (PC1 -> 172.16.10.1)
+======================================================================
+Cisco Packet Tracer PC Command Line 1.0
+C:\>ping -t 172.16.10.1
+
+Pinging 172.16.10.1 with 32 bytes of data:
+
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time=1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.10.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.10.1:
+    Packets: Sent = 27, Received = 31, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 1ms, Average = 0ms
+
+Control-C
+^C
+
+======================================================================
+RUN 1 - EXTRA CLI CAPTURES (DIST-2 DURING DIST-1 RELOAD)
+======================================================================
+--- DIST-2: show spanning-tree

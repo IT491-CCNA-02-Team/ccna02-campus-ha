@@ -1,0 +1,824 @@
+T-09 / C-13: HSRP active router (DIST-1) fails, then is restored
+==================================================================
+Date: Nov 18, 2026
+File: current main .pkt (after the DHCP merge), personal copy, closed without saving
+Test PC: PC1 (VLAN 10, ACC-1, address from DHCP, gateway 172.16.10.1)
+Ping target: 172.16.255.6 (R-EDGE Gig0/0/1, DIST-2 side)
+Failed element: all of DIST-1, failed with "reload" (no save). The reboot is the restore.
+Mode: Packet Tracer Realtime, continuous ping (ping -t), no Fast Forward
+All figures are Packet Tracer simulation results.
+
+RESULTS (lost pings)
+Run 1: failover 3, restore 1
+Run 2: failover 4, restore 1
+Run 3: failover 3, restore 1
+Range: failover 3 to 4, restore 1
+Matches prediction? YES (HSRP takeover and preempt). Spanning tree side not captured here, see notes.
+
+PREDICTION (design/convergence-matrix.md, row C-13)
+Failover: same as C-11. DIST-2 becomes root for VLANs 10, 30, 99, 999 and HSRP active for 10, 30, 99.
+Restore: DIST-1 reclaims root and access root ports return to their pre-failure ports. DIST-1 returns
+to HSRP active for 10, 30, 99 by preempt (105 beats 100). Failover and restore counted separately.
+
+OBSERVED (DIST-2 console, Runs 2 and 3, captured below)
+1. DIST-1 goes down: DIST-2 logs Fa0/1, Fa0/2 and Port-channel1 (its links to DIST-1) going down.
+2. Hold timer runs out: DIST-2 "show standby" still shows Standby, with DIST-1's entry
+   "expires in 2 sec", "1 sec", "0 sec".
+3. DIST-2 takes over: "%HSRP-6-STATECHANGE: Vlan10/30/99 ... Standby -> Active".
+4. DIST-1 returns: DIST-2 logs its links to DIST-1 coming back up, then "Speak -> Standby" for
+   10, 30, 99, because DIST-1 preempted.
+5. DIST-1 after restore: Active for 10, 30, 99 at priority 105, Standby for 20 and 40, only
+   2 state changes since boot.
+PC1 reached 172.16.255.6 through DIST-2 between the two gaps in every run.
+
+HOW THE PINGS WERE COUNTED
+- Failover loss = timeouts after "reload" until replies resumed (the HSRP hold time, while no switch
+  owns the gateway). Restore loss = the single timeout when DIST-1 came back and preempted.
+- Each run's ping output has the same shape: failover timeouts, one or more replies through DIST-2,
+  then one restore timeout. In Run 3 the tester watched PC1 and DIST-2's console side by side and
+  confirmed the order: the first timeouts came right after the reload, and the single timeout came
+  when DIST-1 was back and DIST-2 went to Standby.
+- Run 1 started with one "Request timed out" before any failure. That is ARP warm-up and is not counted.
+- Line counts: Run 1: 189 sent, 184 received (1 warm-up, 3 failover, 1 restore).
+  Run 2: 58 sent, 53 received (4 failover, 1 restore). Run 3: 29 sent, 25 received (3 failover, 1 restore).
+  Packet Tracer's summaries agree in all three runs.
+
+NOTES
+- Packet Tracer reloads a 3560 in a few seconds, so DIST-1 came back almost as soon as DIST-2 took
+  over (only one reply between the two gaps in Runs 2 and 3). A real switch takes minutes to boot,
+  so in production the failover window and the restore would be far apart. The loss figures for each
+  event are still valid; only the time between them is unrealistic.
+- Failover loses more pings than T-10 (3 to 4 here vs 1 to 3) because DIST-2 must wait for the
+  10-second hold timer. In T-10, tracking lowered DIST-1's priority right away, so DIST-2 preempted
+  without waiting.
+- Spanning tree was not captured in this test, which focuses on the gateway. The root change for
+  whole-switch failure is covered by C-11 (T-15).
+- Run 1's DIST-2 capture was taken after DIST-1 had already returned, so it is not included. Runs 2
+  and 3 captured the takeover.
+- Earlier attempts (Nov 17) were interrupted when the file closed; no results from them are used.
+
+===============================================================
+BEFORE: DIST-1 show standby (fresh session)
+===============================================================
+DIST-1#show standby
+Vlan10 - Group 10
+  State is Active
+    5 state changes, last state change 00:00:19
+  Virtual IP address is 172.16.10.1
+  Active virtual MAC address is 0000.0C07.AC0A
+    Local virtual MAC address is 0000.0C07.AC0A (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.188 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.10.3, priority 100 (expires in 6 sec)
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl1-10 (default)
+Vlan20 - Group 20
+  State is Standby
+    7 state changes, last state change 00:00:28
+  Virtual IP address is 172.16.20.1
+  Active virtual MAC address is 0000.0C07.AC14
+    Local virtual MAC address is 0000.0C07.AC14 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 2.54 secs
+  Preemption enabled
+  Active router is 172.16.20.3
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl2-20 (default)
+Vlan30 - Group 30
+  State is Active
+    5 state changes, last state change 00:00:18
+  Virtual IP address is 172.16.30.1
+  Active virtual MAC address is 0000.0C07.AC1E
+    Local virtual MAC address is 0000.0C07.AC1E (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.883 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.30.3
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl3-30 (default)
+Vlan40 - Group 40
+  State is Standby
+    7 state changes, last state change 00:00:37
+  Virtual IP address is 172.16.40.1
+  Active virtual MAC address is 0000.0C07.AC28
+    Local virtual MAC address is 0000.0C07.AC28 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 2.731 secs
+  Preemption enabled
+  Active router is 172.16.40.3
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl4-40 (default)
+Vlan99 - Group 99
+  State is Active
+    7 state changes, last state change 00:00:28
+  Virtual IP address is 172.16.99.1
+  Active virtual MAC address is 0000.0C07.AC63
+    Local virtual MAC address is 0000.0C07.AC63 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 1.157 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.99.3, priority 100 (expires in 7 sec)
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl9-99 (default)
+
+===============================================================
+BEFORE: DIST-2 show standby (fresh session)
+===============================================================
+DIST-2#show standby
+Vlan10 - Group 10
+  State is Standby
+    7 state changes, last state change 00:00:30
+  Virtual IP address is 172.16.10.1
+  Active virtual MAC address is 0000.0C07.AC0A
+    Local virtual MAC address is 0000.0C07.AC0A (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 1.427 secs
+  Preemption enabled
+  Active router is 172.16.10.2, priority 105 (expires in 7 sec)
+    MAC address is 0000.0C07.AC0A
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl1-10 (default)
+Vlan20 - Group 20
+  State is Active
+    5 state changes, last state change 00:00:18
+  Virtual IP address is 172.16.20.1
+  Active virtual MAC address is 0000.0C07.AC14
+    Local virtual MAC address is 0000.0C07.AC14 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.059 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.20.2
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl2-20 (default)
+Vlan30 - Group 30
+  State is Standby
+    6 state changes, last state change 00:00:27
+  Virtual IP address is 172.16.30.1
+  Active virtual MAC address is 0000.0C07.AC1E
+    Local virtual MAC address is 0000.0C07.AC1E (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 1.979 secs
+  Preemption enabled
+  Active router is 172.16.30.2
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl3-30 (default)
+Vlan40 - Group 40
+  State is Active
+    6 state changes, last state change 00:00:27
+  Virtual IP address is 172.16.40.1
+  Active virtual MAC address is 0000.0C07.AC28
+    Local virtual MAC address is 0000.0C07.AC28 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 2.582 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.40.2
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl4-40 (default)
+Vlan99 - Group 99
+  State is Standby
+    9 state changes, last state change 00:00:39
+  Virtual IP address is 172.16.99.1
+  Active virtual MAC address is 0000.0C07.AC63
+    Local virtual MAC address is 0000.0C07.AC63 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.182 secs
+  Preemption enabled
+  Active router is 172.16.99.2, priority 105 (expires in 8 sec)
+    MAC address is 0000.0C07.AC63
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl9-99 (default)
+
+===============================================================
+RUN 1: PC1 ping output
+===============================================================
+C:\>ping -t 172.16.255.6
+
+Pinging 172.16.255.6 with 32 bytes of data:
+
+Request timed out.
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=2ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=26ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=4ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=19ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Request timed out.
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=12ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=13ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=2ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=6ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=7ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=10ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=14ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=2ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=10ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=6ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+
+Ping statistics for 172.16.255.6:
+    Packets: Sent = 189, Received = 184, Lost = 5 (3% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 26ms, Average = 0ms
+
+Control-C
+^C
+
+===============================================================
+RUN 2: DIST-2 console during the failure (log lines and show standby, as captured)
+===============================================================
+DIST-2#show standby
+%LINK-3-UPDOWN: Interface FastEthernet0/1, changed state to down
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/1, changed state to down
+
+%LINK-3-UPDOWN: Interface FastEthernet0/2, changed state to down
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/2, changed state to down
+
+%LINK-3-UPDOWN: Interface Port-channel1, changed state to down
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel1, changed stshow standby
+Vlan10 - Group 10
+  State is Standby
+    10 state changes, last state change 00:05:35
+  Virtual IP address is 172.16.10.1
+  Active virtual MAC address is 0000.0C07.AC0A
+    Local virtual MAC address is 0000.0C07.AC0A (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 2.392 secs
+  Preemption enabled
+  Active router is 172.16.10.2, priority 105 (expires in 2 sec)
+    MAC address is 0000.0C07.AC0A
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl1-10 (default)
+Vlan20 - Group 20
+  State is Active
+    5 state changes, last state change 00:00:18
+  Virtual IP address is 172.16.20.1
+  Active virtual MAC address is 0000.0C07.AC14
+    Local virtual MAC address is 0000.0C07.AC14 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 2.394 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.20.2
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl2-20 (default)
+Vlan30 - Group 30
+  State is Standby
+    9 state changes, last state change 00:05:33
+  Virtual IP address is 172.16.30.1
+  Active virtual MAC address is 0000.0C07.AC1E
+    Local virtual MAC address is 0000.0C07.AC1E (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.643 secs
+  Preemption enabled
+  Active router is 172.16.30.2, priority 105 (expires in 1 sec)
+    MAC address is 0000.0C07.AC1E
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl3-30 (default)
+Vlan40 - Group 40
+  State is Active
+    6 state changes, last state change 00:00:27
+  Virtual IP address is 172.16.40.1
+  Active virtual MAC address is 0000.0C07.AC28
+    Local virtual MAC address is 0000.0C07.AC28 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 1.357 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.40.2
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl4-40 (default)
+Vlan99 - Group 99
+  State is Standby
+    12 state changes, last state change 00:05:36
+  Virtual IP address is 172.16.99.1
+  Active virtual MAC address is 0000.0C07.AC63
+    Local virtual MAC address is 0000.0C07.AC63 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.45 secs
+ --More--
+%HSRP-6-STATECHANGE: Vlan30 Grp 30 state Standby -> Active
+  Preemption enabled
+  Active router is 172.16.99.2, priority 105 (expires in 3 sec)
+    MAC address is 0000.0C07.AC63
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl9-99 (default)
+DIST-2#
+%HSRP-6-STATECHANGE: Vlan10 Grp 10 state Standby -> Active
+
+%HSRP-6-STATECHANGE: Vlan99 Grp 99 state Standby -> Active
+
+%LINK-5-CHANGED: Interface FastEthernet0/1, changed state to up
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/1, changed state to up
+
+%LINK-5-CHANGED: Interface FastEthernet0/2, changed state to up
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/2, changed state to up
+
+%LINK-5-CHANGED: Interface Port-channel1, changed state to up
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel1, changed state to up
+
+%HSRP-6-STATECHANGE: Vlan10 Grp 10 state Speak -> Standby
+
+%HSRP-6-STATECHANGE: Vlan99 Grp 99 state Speak -> Standby
+
+%HSRP-6-STATECHANGE: Vlan30 Grp 30 state Speak -> Standby
+
+===============================================================
+RUN 2: DIST-1 show standby after restore
+===============================================================
+DIST-1#show standby
+Vlan10 - Group 10
+  State is Active
+    2 state changes, last state change 00:00:13
+  Virtual IP address is 172.16.10.1
+  Active virtual MAC address is 0000.0C07.AC0A
+    Local virtual MAC address is 0000.0C07.AC0A (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.599 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.10.3, priority 100 (expires in 6 sec)
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl1-10 (default)
+Vlan20 - Group 20
+  State is Standby
+    3 state changes, last state change 00:00:29
+  Virtual IP address is 172.16.20.1
+  Active virtual MAC address is 0000.0C07.AC14
+    Local virtual MAC address is 0000.0C07.AC14 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.622 secs
+  Preemption enabled
+  Active router is 172.16.20.3
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl2-20 (default)
+Vlan30 - Group 30
+  State is Active
+    2 state changes, last state change 00:00:15
+  Virtual IP address is 172.16.30.1
+  Active virtual MAC address is 0000.0C07.AC1E
+    Local virtual MAC address is 0000.0C07.AC1E (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.629 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.30.3, priority 100 (expires in 6 sec)
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl3-30 (default)
+Vlan40 - Group 40
+  State is Standby
+    3 state changes, last state change 00:00:29
+  Virtual IP address is 172.16.40.1
+  Active virtual MAC address is 0000.0C07.AC28
+    Local virtual MAC address is 0000.0C07.AC28 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 1.887 secs
+  Preemption enabled
+  Active router is 172.16.40.3
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl4-40 (default)
+Vlan99 - Group 99
+  State is Active
+    2 state changes, last state change 00:00:14
+  Virtual IP address is 172.16.99.1
+  Active virtual MAC address is 0000.0C07.AC63
+    Local virtual MAC address is 0000.0C07.AC63 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.441 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.99.3, priority 100 (expires in 9 sec)
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl9-99 (default)
+
+===============================================================
+RUN 2: PC1 ping output
+===============================================================
+C:\>ping -t 172.16.255.6
+
+Pinging 172.16.255.6 with 32 bytes of data:
+
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.255.6: bytes=32 time=3ms TTL=254
+Request timed out.
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=10ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=21ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=11ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=2ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=8ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=6ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=20ms TTL=254
+
+Ping statistics for 172.16.255.6:
+    Packets: Sent = 58, Received = 53, Lost = 5 (9% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 21ms, Average = 1ms
+
+Control-C
+^C
+
+===============================================================
+RUN 3: DIST-2 console during the failure (as captured)
+===============================================================
+show standby
+Vlan10 - Group 10
+  State is Standby
+    13 state changes, last state change 00:12:24
+  Virtual IP address is 172.16.10.1
+  Active virtual MAC address is 0000.0C07.AC0A
+    Local virtual MAC address is 0000.0C07.AC0A (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.261 secs
+  Preemption enabled
+  Active router is 172.16.10.2, priority 105 (expires in 0 sec)
+    MAC address is 0000.0C07.AC0A
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl1-10 (default)
+Vlan20 - Group 20
+  State is Active
+    5 state changes, last state change 00:00:18
+  Virtual IP address is 172.16.20.1
+  Active virtual MAC address is 0000.0C07.AC14
+    Local virtual MAC address is 0000.0C07.AC14 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+ --More--
+%HSRP-6-STATECHANGE: Vlan10 Grp 10 state Standby -> Active
+    Next hello sent in 1.146 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.20.2
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl2-20 (default)
+Vlan30 - Group 30
+  State is Standby
+    12 state changes, last state change 00:12:26
+  Virtual IP address is 172.16.30.1
+  Active virtual MAC address is 0000.0C07.AC1E
+    Local virtual MAC address is 0000.0C07.AC1E (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 1.623 secs
+  Preemption enabled
+  Active router is 172.16.30.2, priority 105 (expires in 2 sec)
+    MAC address is 0000.0C07.AC1E
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl3-30 (default)
+ --More--
+%HSRP-6-STATECHANGE: Vlan99 Grp 99 state Standby -> Active
+Vlan40 - Group 40
+  State is Active
+    6 state changes, last state change 00:00:27
+  Virtual IP address is 172.16.40.1
+  Active virtual MAC address is 0000.0C07.AC28
+    Local virtual MAC address is 0000.0C07.AC28 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.874 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.40.2
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl4-40 (default)
+Vlan99 - Group 99
+  State is Standby
+    15 state changes, last state change 00:12:26
+  Virtual IP address is 172.16.99.1
+  Active virtual MAC address is 0000.0C07.AC63
+    Local virtual MAC address is 0000.0C07.AC63 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 2.751 secs
+  Preemption enabled
+  Active router is 172.16.99.2, priority 105 (expires in 0 sec)
+    MAC address is 0000.0C07.AC63
+  Standby router is local
+  Priority 100 (default 100)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl9-99 (default)
+DIST-2#
+%HSRP-6-STATECHANGE: Vlan30 Grp 30 state Standby -> Active
+
+%LINK-5-CHANGED: Interface FastEthernet0/1, changed state to up
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/1, changed state to up
+
+%LINK-5-CHANGED: Interface FastEthernet0/2, changed state to up
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/2, changed state to up
+
+%LINK-5-CHANGED: Interface Port-channel1, changed state to up
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel1, changed state to up
+
+%HSRP-6-STATECHANGE: Vlan10 Grp 10 state Speak -> Standby
+
+%HSRP-6-STATECHANGE: Vlan99 Grp 99 state Speak -> Standby
+
+%HSRP-6-STATECHANGE: Vlan30 Grp 30 state Speak -> Standby
+
+===============================================================
+RUN 3: PC1 ping output
+===============================================================
+C:\>ping -t 172.16.255.6
+
+Pinging 172.16.255.6 with 32 bytes of data:
+
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Request timed out.
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=11ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time<1ms TTL=254
+Reply from 172.16.255.6: bytes=32 time=1ms TTL=254
+
+Ping statistics for 172.16.255.6:
+    Packets: Sent = 29, Received = 25, Lost = 4 (14% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 11ms, Average = 0ms
+
+Control-C
+^C

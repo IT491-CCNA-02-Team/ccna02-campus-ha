@@ -1,0 +1,112 @@
+T-14 — Root Guard Trigger Test
+
+Jira Ticket: SCRUM-32  
+Test: T-14 — Root Guard  
+Device: ACC-1  
+Interface: FastEthernet0/24  
+VLAN: 10  
+Test Tool: Cisco Packet Tracer
+
+1. Test Objective
+
+Verify that Root Guard on ACC-1 Fa0/24 prevents a Rogue Switch from becoming the root bridge for VLAN 10.
+
+2. Rogue Switch Configuration
+
+The following commands were entered on ROGUE-SW:
+
+enable
+configure terminal
+hostname ROGUE-SW
+vlan 10
+exit
+interface fa0/1
+switchport mode access
+switchport access vlan 10
+exit
+spanning-tree vlan 10 priority 0
+end
+
+The Rogue Switch was connected using a copper straight-through cable:
+
+- ROGUE-SW: FastEthernet0/1
+- ACC-1: FastEthernet0/24
+
+3. Root Guard Trigger Results
+
+After connecting the Rogue Switch, ACC-1 displayed:
+
+%LINK-5-CHANGED: Interface FastEthernet0/24, changed state to up
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/24, changed state to up
+%SPANTREE-2-ROOTGUARDBLOCK: Port 0/24 tried to become non-designated in VLAN 10.
+
+Moved to root-inconsistent state
+
+Result: Root Guard successfully detected and blocked the Rogue Switch.
+
+4. ACC-1 Spanning Tree Verification
+
+Command:
+
+show spanning-tree vlan 10
+
+Observed interface status:
+
+Fa0/24    Desg LIS    19    128.24    P2p
+
+Packet Tracer observation: The console reported that Fa0/24 moved to the root-inconsistent state, but the spanning-tree table displayed `Desg LIS` instead of the expected `BKN ROOT_Inc`.
+
+This difference should be reported to the project manager.
+
+5. DIST-1 Root Bridge Verification
+
+Command:
+
+show spanning-tree vlan 10
+
+Output:
+
+VLAN0010
+Spanning tree enabled protocol rstp
+
+Root ID    Priority    20490
+           Address     0001.C765.9561
+           This bridge is the root
+
+Bridge ID  Priority    20490 (priority 20480 sys-id-ext 10)
+           Address     0001.C765.9561
+
+Result: DIST-1 remained the root bridge for VLAN 10 while the Rogue Switch was connected.
+
+6. Recovery Test
+
+The cable connecting ROGUE-SW Fa0/1 to ACC-1 Fa0/24 was disconnected.
+
+ACC-1 displayed:
+
+%LINK-3-UPDOWN: Interface FastEthernet0/24, changed state to down
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/24, changed state to down
+
+The following command was entered again:
+
+show spanning-tree vlan 10
+
+After disconnecting the Rogue Switch, Fa0/24 no longer appeared in the VLAN 10 spanning-tree interface table.
+
+Result: The root-inconsistent condition was no longer shown. No manual shutdown/no shutdown commands were needed.
+
+7. Final Test Result
+
+T-14: PASS — with Packet Tracer display difference noted.
+
+- Root Guard triggered successfully.
+- ACC-1 reported the root-inconsistent state.
+- DIST-1 remained the VLAN 10 root bridge.
+- The Rogue Switch was disconnected.
+- Fa0/24 no longer appeared in the spanning-tree table after disconnection.
+- The personal Packet Tracer test copy was saved.
+- The master Packet Tracer file was not modified.
+
+Related screenshot: T-13-14_rogue-connected.png
+
+Note: Final project sign-off is handled separately by Joshua.
