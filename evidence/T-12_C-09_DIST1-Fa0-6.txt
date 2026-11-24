@@ -73,6 +73,53 @@ Fa0/6            Root FWD 19        128.6    P2p
 Fa0/5            Altn BLK 19        128.5    P2p
 Po4              Altn BLK 12        128.28   P2p
 
+--- DIST-1: show spanning-tree vlan 40 ---
+DIST-1>enable
+DIST-1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST-1(config)#interface fa0/6
+DIST-1(config-if)#shutdown
+
+DIST-1(config-if)#
+%LINK-5-CHANGED: Interface FastEthernet0/6, changed state to administratively down
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/6, changed state to down
+
+DIST-1(config-if)#end
+DIST-1#
+%SYS-5-CONFIG_I: Configured from console by console
+
+DIST-1#show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        31
+             Port        8(FastEthernet0/8)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24616  (priority 24576 sys-id-ext 40)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/8            Root FWD 19        128.8    P2p
+Po3              Altn BLK 19        128.28   P2p
+
+DIST-1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST-1(config)#interface fa0/6
+DIST-1(config-if)#no shutdown
+
+DIST-1(config-if)#
+%LINK-5-CHANGED: Interface FastEthernet0/6, changed state to up
+
+NOTE: Matches the C-09 prediction. With Fa0/6 shut down, Po3 keeps only Fa0/7 and its cost
+rises from 12 to 19. DIST-1's VLAN 40 root port moves from Po3 to Fa0/8 (cost 31, via ACC-4),
+and Po3 becomes Altn BLK. Fa0/6 was then restored with "no shutdown".
+
 ======================================================================
 RUN 2 - PING OUTPUT (PC6 -> 172.16.30.1)
 ======================================================================

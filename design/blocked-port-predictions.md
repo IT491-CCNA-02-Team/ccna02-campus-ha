@@ -22,7 +22,7 @@ Post-bundle predictions (Po13, Po24) will be redone in Sprint 3 before the Ether
 ## Result
 
 PASS on the configurer's check (Adam, Oct 26). Every root and every blocked port matched the prediction on all six switches.
-Independent verification of T-02 and T-03 by the Test and QA Lead is still pending, per design/test-plan.md.
+Independent verification of T-02 and T-03 by the Test and QA Lead: Pass (Nov 20), see design/test-plan.md.
 One divergence was seen during rollout (VLAN 99 on the ACC-4 Fa0/3 to DIST-2 Fa0/8 link) and was fixed; see Divergences at the end.
 
 ## Summary
