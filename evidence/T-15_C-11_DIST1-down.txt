@@ -7,6 +7,7 @@ Run 2: 8 lost pings
 Run 3: 8 lost pings
 Range: 8-8
 Matches?: Yes (matches HSRP default 10-second hold timer failover)
+Note: Packet Tracer's "Ping statistics" summaries are wrong in all three runs (for example, Run 1 shows Lost = 0). Lost pings are counted from the "Request timed out" lines.
 
 ======================================================================
 RUN 1 - PING OUTPUT (PC1 -> 172.16.10.1)
