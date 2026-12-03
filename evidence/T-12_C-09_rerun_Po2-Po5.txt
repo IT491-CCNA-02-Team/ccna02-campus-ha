@@ -1,0 +1,269 @@
+C-09 rerun (T-12): one member of Po3 down, Po2/Po5 topology
+Tester: Adam Soto (Po3 configured by Prabhjot Singh)
+Date: Dec 2, 2026
+File: Prabhjot's branch .pkt with Po2 and Po5
+Test PC: PC-V30-7 on ACC-3 (old PT name PC6; see naming note below)
+Ping target: 172.16.30.1 (VLAN 30 gateway)
+Failed element: DIST-1 Fa0/6 (one member of Po3)
+Prediction: design/predictions-po2-po5.md, row C-09
+
+RESULTS
+Run 1: 0 lost pings
+Run 2: 0 lost pings
+Run 3: 0 lost pings
+Range: 0 to 0
+Lost pings counted from the reply lines (no "Request timed out" lines in any run).
+
+Matches?: Lost pings Yes. Recovery path partly (documented divergence).
+- Po3 stayed up on Fa0/7 and ACC-3's cost to the root rose from 12 to 19, as predicted.
+- Predicted: DIST-2's VLAN 30 root port moves from Fa0/6 to Fa0/5 (via ACC-2: 12 + 19 = 31 beats via ACC-3: 19 + 19 = 38).
+- Observed: DIST-2 kept Fa0/6 as root port and still showed cost 31, while its neighbor ACC-3 showed cost 19. Checked twice during run 1, the second time after enough time for any update. DIST-2 did not recalculate its root path after the upstream bundle cost rose.
+- Same behavior as the Nov 24 C-09 run (DIST-2 VLAN 99 stayed on Fa0/6 when theory said Po4). This run confirms it with ACC-3's cost: a Packet Tracer limitation, not a configuration error. No traffic impact.
+
+PRE-TEST CHECKS
+
+DIST-1#show standby brief
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   105 P Active   local           172.16.10.3     172.16.10.1
+Vl20        20   100 P Standby  172.16.20.3     local           172.16.20.1
+Vl30        30   105 P Active   local           172.16.30.3     172.16.30.1
+Vl40        40   100 P Standby  172.16.40.3     local           172.16.40.1
+Vl99        99   105 P Active   local           172.16.99.3     172.16.99.1
+
+DIST-2#show standby brief
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   100 P Standby  172.16.10.2     local           172.16.10.1
+Vl20        20   105 P Active   local           172.16.20.2     172.16.20.1
+Vl30        30   100 P Standby  172.16.30.2     local           172.16.30.1
+Vl40        40   105 P Active   local           172.16.40.2     172.16.40.1
+Vl99        99   100 P Standby  172.16.99.2     local           172.16.99.1
+
+--- BEFORE: DIST-2 (matches baseline prediction: root port Fa0/6, cost 31, Fa0/5 blocked) ---
+DIST-2#show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        31
+             Port        6(FastEthernet0/6)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24606  (priority 24576 sys-id-ext 30)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/5            Altn BLK 19        128.5    P2p
+Fa0/6            Root FWD 19        128.6    P2p
+
+RUN 1 - PING OUTPUT
+C:\>ping -t 172.16.30.1
+
+Pinging 172.16.30.1 with 32 bytes of data:
+
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=3ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.30.1:
+    Packets: Sent = 60, Received = 60, Lost = 0 (0% loss),
+
+RUN 1 - CAPTURES WITH DIST-1 Fa0/6 DOWN
+
+--- DIST-1: show etherchannel summary (Fa0/6 down, Po3 up on Fa0/7) ---
+DIST-1#show etherchannel summary
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+1      Po1(RU)           LACP   Fa0/1(P) Fa0/2(P)
+3      Po3(SU)           LACP   Fa0/6(D) Fa0/7(P)
+5      Po5(SU)           LACP   Fa0/5(P) Fa0/9(P)
+
+--- ACC-3: show spanning-tree vlan 30 (Po3 cost now 19) ---
+ACC-3>show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        19
+             Port        27(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798  (priority 32768 sys-id-ext 30)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/3            Desg FWD 19        128.3    P2p
+Fa0/11           Desg FWD 19        128.11   P2p
+Po3              Root FWD 19        128.27   P2p
+
+--- DIST-2: show spanning-tree vlan 30, first check (still Fa0/6, cost 31) ---
+DIST-2#show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        31
+             Port        6(FastEthernet0/6)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24606  (priority 24576 sys-id-ext 30)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/5            Altn BLK 19        128.5    P2p
+Fa0/6            Root FWD 19        128.6    P2p
+
+--- DIST-2: show spanning-tree vlan 30, second check after waiting (unchanged) ---
+DIST-2#show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        31
+             Port        6(FastEthernet0/6)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24606  (priority 24576 sys-id-ext 30)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/5            Altn BLK 19        128.5    P2p
+Fa0/6            Root FWD 19        128.6    P2p
+
+RUN 2 - PING OUTPUT
+C:\>ping -t 172.16.30.1
+
+Pinging 172.16.30.1 with 32 bytes of data:
+
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=8ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=2ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=8ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.30.1:
+    Packets: Sent = 27, Received = 27, Lost = 0 (0% loss),
+
+RUN 3 - PING OUTPUT
+C:\>ping -t 172.16.30.1
+
+Pinging 172.16.30.1 with 32 bytes of data:
+
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=14ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=2ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.30.1:
+    Packets: Sent = 22, Received = 22, Lost = 0 (0% loss),
+
+NAMING NOTE
+The test PC shows as PC-V30-7 in this file. The convention name is PC-V30-03 (design/naming-convention.md). The rename is being corrected before the freeze.
