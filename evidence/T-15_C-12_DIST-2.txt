@@ -1,0 +1,659 @@
+T-15 / C-12 - Complete DIST-2 failure
+Objective: Verify gateway redundancy and Rapid-PVST reconvergence following a DIST-2 reload. Three runs on the updated topology with Po2 and Po5. Test endpoint PC-V20-3 (confirmed in Run 1; same endpoint instructed for later runs). Target 172.16.20.1. Equivalence to the originally designated PC-V20-02 was not verified.
+Method: Continuous ping, reload DIST-2 without saving, collect available HSRP and STP states, observe automatic recovery. Expected approximately eight failure-related timeouts. No exact outage duration inferred.
+Baseline: DIST-2 active and STP root for VLANs 20 and 40; DIST-1 standby. ACC-1 Po2 is root port for VLAN 20. Expected DIST-1 takeover and restoration after DIST-2 returns.
+
+RUN 1 - BASELINE
+DIST-1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   105 P Active   local           172.16.10.3     172.16.10.1
+Vl20        20   100 P Standby  172.16.20.3     local           172.16.20.1
+Vl30        30   105 P Active   local           172.16.30.3     172.16.30.1
+Vl40        40   100 P Standby  172.16.40.3     local           172.16.40.1
+Vl99        99   105 P Active   local           172.16.99.3     172.16.99.1
+
+DIST-1#show spanning-tree vlan 20
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             Cost        31
+             Port        4(FastEthernet0/4)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24596  (priority 24576 sys-id-ext 20)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/8            Altn BLK 19        128.8    P2p
+Fa0/4            Root FWD 19        128.4    P2p
+
+DIST-1#show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        31
+             Port        28(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24616  (priority 24576 sys-id-ext 40)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.28   P2p
+Fa0/8            Altn BLK 19        128.8    P2p
+
+DIST-2#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   100 P Standby  172.16.10.2     local           172.16.10.1
+Vl20        20   105 P Active   local           172.16.20.2     172.16.20.1
+Vl30        30   100 P Standby  172.16.30.2     local           172.16.30.1
+Vl40        40   105 P Active   local           172.16.40.2     172.16.40.1
+Vl99        99   100 P Standby  172.16.99.2     local           172.16.99.1
+
+DIST-2#show spanning-tree vlan 20
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             This bridge is the root
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    20500  (priority 20480 sys-id-ext 20)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po2              Desg FWD 12        128.28   P2p
+Po4              Desg FWD 12        128.29   P2p
+
+DIST-2#show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             This bridge is the root
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    20520  (priority 20480 sys-id-ext 40)
+             Address     0005.5ED0.BC54
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/6            Desg FWD 19        128.6    P2p
+Po4              Desg FWD 12        128.29   P2p
+
+ACC-1#show spanning-tree vlan 20
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             Cost        12
+             Port        27(Port-channel2)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32788  (priority 32768 sys-id-ext 20)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/13           Desg FWD 19        128.13   P2p
+Po2              Root FWD 12        128.27   P2p
+
+RUN 1 - CONTINUOUS PING
+C:\>ping -t 172.16.20.1
+
+Pinging 172.16.20.1 with 32 bytes of data:
+
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=14ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=1ms TTL=255
+
+Ping statistics for 172.16.20.1:
+    Packets: Sent = 30, Received = 22, Lost = 8 (27% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 14ms, Average = 0ms
+
+Control-C
+^C
+C:\>
+
+RUN 1 - FAILURE AND RECOVERY CONSOLE
+%LINK-3-UPDOWN: Interface FastEthernet0/1, changed state to down
+%LINEPROTO-5-UPDOWN: Interface FastEthernet0/1, changed state to down
+%LINK-3-UPDOWN: Interface FastEthernet0/2, changed state to down
+%LINEPROTO-5-UPDOWN: Interface FastEthernet0/2, changed state to down
+%LINK-3-UPDOWN: Interface Port-channel1, changed state to down
+%LINEPROTO-5-UPDOWN: Interface Port-channel1, changed state to down
+DIST-1#show stan
+%HSRP-6-STATECHANGE: Vlan40 Grp 40 state Standby -> Active
+%HSRP-6-STATECHANGE: Vlan20 Grp 20 state Standby -> Active
+Vlan10 - Group 10
+  State is Active
+    6 state changes, last state change 00:00:18
+  Virtual IP address is 172.16.10.1
+  Active virtual MAC address is 0000.0C07.AC0A
+    Local virtual MAC address is 0000.0C07.AC0A (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 1.285 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 172.16.10.3
+  Priority 105 (configured 105)
+    Track interface GigabitEthernet0/1 state Up decrement 10
+  Group name is hsrp-Vl1-10 (default)
+Vlan20 - Group 20
+  State is Active
+    11 state changes, last state change 00:12:51
+  Virtual IP address is 172.16.20.1
+  Active virtual MAC address is 0000.0C07.AC14
+    Local virtual MAC address is 0000.0C07.AC14 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 2.424 secs
+DIST-1#sh
+%LINK-5-CHANGED: Interface FastEthernet0/1, changed state to up
+%LINEPROTO-5-UPDOWN: Interface FastEthernet0/1, changed state to up
+%LINK-5-CHANGED: Interface FastEthernet0/2, changed state to up
+%LINEPROTO-5-UPDOWN: Interface FastEthernet0/2, changed state to up
+%LINK-5-CHANGED: Interface Port-channel1, changed state to up
+%LINEPROTO-5-UPDOWN: Interface Port-channel1, changed state to up
+DIST-1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   105 P Active   local           172.16.10.3     172.16.10.1
+Vl20        20   100 P Speak    172.16.20.3     unknown         172.16.20.1
+Vl30        30   105 P Active   local           172.16.30.3     172.16.30.1
+Vl40        40   100 P Speak    172.16.40.2     unknown         172.16.40.1
+Vl99        99   105 P Active   local           172.16.99.3     172.16.99.1
+%HSRP-6-STATECHANGE: Vlan20 Grp 20 state Speak -> Standby
+%HSRP-6-STATECHANGE: Vlan40 Grp 40 state Speaksho
+% Incomplete command.
+DIST-1#show spanning-tree vlan 10
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20490
+             Address     0001.C765.9561
+             This bridge is the root
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    20490  (priority 20480 sys-id-ext 10)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/4            Desg FWD 19        128.4    P2p
+Po5              Desg FWD 12        128.29   P2p
+
+DIST-1#show spanning-tree vlan 20
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             Cost        31
+             Port        4(FastEthernet0/4)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24596  (priority 24576 sys-id-ext 20)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/8            Altn BLK 19        128.8    P2p
+Fa0/4            Root FWD 19        128.4    P2p
+
+DIST-1#show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        31
+             Port        28(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24616  (priority 24576 sys-id-ext 40)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.28   P2p
+Fa0/8            Altn BLK 19        128.8    P2p
+
+ACC-1#show spanning-tree vlan 20
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             Cost        12
+             Port        27(Port-channel2)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32788  (priority 32768 sys-id-ext 20)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/13           Desg FWD 19        128.13   P2p
+Po2              Root FWD 12        128.27   P2p
+Observation: Both HSRP takeovers confirmed by logs; VLAN 20 active also confirmed by detailed output. STP outputs show restored root, not takeover. Eight consecutive timeouts followed by recovery.
+
+RUN 2 - BASELINE
+DIST-2#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   100 P Standby  172.16.10.2     local           172.16.10.1
+Vl20        20   105 P Active   local           172.16.20.2     172.16.20.1
+Vl30        30   100 P Standby  172.16.30.2     local           172.16.30.1
+Vl40        40   105 P Active   local           172.16.40.2     172.16.40.1
+Vl99        99   100 P Standby  172.16.99.2     local           172.16.99.1
+
+DIST-1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   105 P Active   local           172.16.10.3     172.16.10.1
+Vl20        20   100 P Standby  172.16.20.3     local           172.16.20.1
+Vl30        30   105 P Active   local           172.16.30.3     172.16.30.1
+Vl40        40   100 P Standby  172.16.40.3     local           172.16.40.1
+Vl99        99   105 P Active   local           172.16.99.3     172.16.99.1
+
+RUN 2 - CONTINUOUS PING
+C:\>ping -t 172.16.20.1
+
+Pinging 172.16.20.1 with 32 bytes of data:
+
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=14ms TTL=255
+
+Ping statistics for 172.16.20.1:
+    Packets: Sent = 26, Received = 18, Lost = 8 (31% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 14ms, Average = 0ms
+
+Control-C
+^C
+C:\>
+
+RUN 2 - AVAILABLE CLI OUTPUTS
+DIST-1#show spanning-tree vlan 20
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             Cost        31
+             Port        4(FastEthernet0/4)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24596  (priority 24576 sys-id-ext 20)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/8            Desg BLK 19        128.8    P2p
+Fa0/4            Root FWD 19        128.4    P2p
+
+DIST-1#show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        31
+             Port        28(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24616  (priority 24576 sys-id-ext 40)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.28   P2p
+Fa0/8            Altn BLK 19        128.8    P2p
+
+DIST-1#show spanning-tree vlan 10
+%HSRP-6-STATECHANGE: Vlan20 Grp show standby brief
+%HSRP-6-STATECHANGE: Vlan40 Grp 40 stateshow spanning-tree vlan 10
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20490
+             Address     0001.C765.9561
+             This bridge is the root
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    20490  (priority 20480 sys-id-ext 10)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/4            Desg FWD 19        128.4    P2p
+Po5              Desg FWD 12        128.29   P2p
+
+DIST-1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   105 P Active   local           172.16.10.3     172.16.10.1
+Vl20        20   100 P Standby  172.16.20.3     local           172.16.20.1
+Vl30        30   105 P Active   local           172.16.30.3     172.16.30.1
+Vl40        40   100 P Standby  172.16.40.3     local           172.16.40.1
+Vl99        99   105 P Active   local           172.16.99.3     172.16.99.1
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel2, changed state to up
+ACC-1#show spanning-tree vlan 20
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             Cost        12
+             Port        27(Port-channel2)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32788  (priority 32768 sys-id-ext 20)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/13           Desg LRN 19        128.13   P2p
+Po2              Root FWD 12        128.27   P2p
+Observation: Eight timeouts, then recovery. DIST-2 root observed for both VLANs; DIST-1 VLAN 20 Fa0/8 temporarily designated blocking. Partial HSRP messages do not establish takeover in this run. ACC-1 Po2 restored, Fa0/13 learning.
+
+RUN 3 - BASELINE
+DIST-1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   105 P Active   local           172.16.10.3     172.16.10.1
+Vl20        20   100 P Standby  172.16.20.3     local           172.16.20.1
+Vl30        30   105 P Active   local           172.16.30.3     172.16.30.1
+Vl40        40   100 P Standby  172.16.40.3     local           172.16.40.1
+Vl99        99   105 P Active   local           172.16.99.3     172.16.99.1
+
+DIST-2#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   100 P Standby  172.16.10.2     local           172.16.10.1
+Vl20        20   105 P Active   local           172.16.20.2     172.16.20.1
+Vl30        30   100 P Standby  172.16.30.2     local           172.16.30.1
+Vl40        40   105 P Active   local           172.16.40.2     172.16.40.1
+Vl99        99   100 P Standby  172.16.99.2     local           172.16.99.1
+
+RUN 3 - CONTINUOUS PING
+C:\>ping -t 172.16.20.1
+
+Pinging 172.16.20.1 with 32 bytes of data:
+
+Request timed out.
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+Reply from 172.16.20.1: bytes=32 time=<1ms TTL=255
+
+Ping statistics for 172.16.20.1:
+    Packets: Sent = 22, Received = 13, Lost = 9 (41% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+Control-C
+^C
+C:\>
+
+RUN 3 - FAILURE / TRANSITION OUTPUTS
+DIST-1#show spanning-tree vlan 20
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    24596
+             Address     0001.C765.9561
+             This bridge is the root
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24596  (priority 24576 sys-id-ext 20)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/8            Desg FWD 19        128.8    P2p
+Fa0/4            Desg FWD 19        128.4    P2p
+
+DIST-1#show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        31
+             Port        28(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24616  (priority 24576 sys-id-ext 40)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.28   P2p
+Fa0/8            Desg BLK 19        128.8    P2p
+
+DIST-1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   105 P Active   local           172.16.10.3     172.16.10.1
+Vl20        20   100 P Speak    172.16.20.3     unknown         172.16.20.1
+Vl30        30   105 P Active   local           172.16.30.3     172.16.30.1
+Vl40        40   100 P Speak    172.16.40.2     unknown         172.16.40.1
+Vl99        99   105 P Active   local           172.16.99.3     172.16.99.1
+%HSRP-6-STATECHANGE: Vlan20 Grp 20 state Speak -> Standby
+%HSRP-6-STATECHANGE: Vlan40 Grp 40 state Speak -> Standby
+
+ACC-1#show spanning-tree vlan 20
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             Cost        12
+             Port        27(Port-channel2)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32788  (priority 32768 sys-id-ext 20)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/13           Desg LRN 19        128.13   P2p
+Po2              Root FWD 12        128.27   P2p
+
+RUN 3 - AFTER RECOVERY
+DIST-1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   105 P Active   local           172.16.10.3     172.16.10.1
+Vl20        20   100 P Standby  172.16.20.3     local           172.16.20.1
+Vl30        30   105 P Active   local           172.16.30.3     172.16.30.1
+Vl40        40   100 P Standby  172.16.40.3     local           172.16.40.1
+Vl99        99   105 P Active   local           172.16.99.3     172.16.99.1
+
+DIST-1#show spanning-tree vlan 20
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             Cost        31
+             Port        4(FastEthernet0/4)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24596  (priority 24576 sys-id-ext 20)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/8            Altn BLK 19        128.8    P2p
+Fa0/4            Root FWD 19        128.4    P2p
+
+DIST-1#show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        31
+             Port        28(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24616  (priority 24576 sys-id-ext 40)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.28   P2p
+Fa0/8            Altn BLK 19        128.8    P2p
+
+ACC-1#show spanning-tree vlan 20
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20500
+             Address     0005.5ED0.BC54
+             Cost        12
+             Port        27(Port-channel2)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32788  (priority 32768 sys-id-ext 20)
+             Address     0030.F25B.1626
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/13           Desg LRN 19        128.13   P2p
+Po2              Root FWD 12        128.27   P2p
+
+DIST-2#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   100 P Standby  172.16.10.2     local           172.16.10.1
+Vl20        20   105 P Active   local           172.16.20.2     172.16.20.1
+Vl30        30   100 P Standby  172.16.30.2     local           172.16.30.1
+Vl40        40   105 P Active   local           172.16.40.2     172.16.40.1
+Vl99        99   100 P Standby  172.16.99.2     local           172.16.99.1
+Observation: DIST-1 directly observed as VLAN 20 root (24596), both Fa0/4 and Fa0/8 designated forwarding. VLAN 40 already showed DIST-2 root. HSRP Speak then Standby observed during restoration. Initial timeout preceded seven replies; cause unknown. Eight further consecutive timeouts followed by six replies. Final root and HSRP roles restored, but Fa0/13 still learning.
+
+FINAL RESULTS
+Run   Sent  Received  Total lost  Initial timeout  Failure-related loss  Loss %
+1     30    22        8           0                8                     27
+2     26    18        8           0                8                     31
+3     22    13        9           1                8                     41
