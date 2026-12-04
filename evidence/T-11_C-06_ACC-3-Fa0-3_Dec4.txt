@@ -1,0 +1,602 @@
+T-11 -- C-06 - ACCESS UPLINK FAILURE - RERUN DEC 4, 2026
+
+WHY THIS RERUN
+The original C-06 runs (Nov 21-23) used the matrix's test PC label. The matrix was written
+against the Nov 13 PC labels; the PCs were relabeled around Nov 18, so the label pointed at a
+PC whose traffic did not use the failed link. This rerun uses a PC on the affected switch,
+named by the Dec 4 naming convention. The original file is kept for history.
+
+TEST DETAILS
+Scenario: C-06
+Failed element: ACC-3 Fa0/3 (to DIST-2), "shutdown" on ACC-3
+Test PC: PC-V40-01 (ACC-3 Fa0/12, VLAN 40)
+Ping target: 172.16.40.1 (VLAN 40 gateway, HSRP active DIST-2)
+File: final High-Availability Campus.pkt (Nov 24 tested build with Dec 4 naming), scratch copy, not saved
+Tester: Adam Soto
+Method: convergence-matrix.md test method. Continuous ping, fail the element, capture spanning
+tree during the failure, restore with the ping still running. Lost pings are counted from the
+"Request timed out" lines, failover and restore separately.
+
+RESULTS / THREE RUNS
+Run 1: failover 6 lost, restore 5 lost
+Run 2: failover 6 lost, restore 5 lost
+Run 3: failover 6 lost, restore 5 lost
+Range: failover 6, restore 5
+Matches predicted recovery path: Yes
+
+PREDICTION
+ACC-3 root port moves from Fa0/3 to Po3, cost 19 to 43; DIST-1 root port moves from Po3 to Fa0/8 (matrix prediction).
+
+OBSERVED
+Every failure capture shows ACC-3 VLAN 40 root port Po3, cost 43. After restore, Fa0/3 is root again at cost 19.
+
+WHY THE LOSS IS WHAT IT IS
+Mirror image of C-05. In the baseline ACC-3 Po3 is Desg for VLAN 40, and DIST-1 VLAN 40 root port is Po3 at cost 31 (Po3 12 + ACC-3 Fa0/3 19): DIST-1 reaches the VLAN 40 root (DIST-2) through ACC-3. Losing Fa0/3 removes the root path of both ACC-3 and DIST-1 at once.
+
+--- BASELINE: DIST-1 VLAN 40 (captured before Run 1) ---
+
+DIST-1#show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        31
+             Port        28(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24616  (priority 24576 sys-id-ext 40)
+             Address     0001.C765.9561
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/8            Altn BLK 19        128.8    P2p
+Po3              Altn FWD 12        128.28   P2p
+
+DIST-1's root port for VLAN 40 is Po3 (cost 31 = Po3 12 + ACC-3 Fa0/3 19): DIST-1 reaches the
+VLAN 40 root (DIST-2) through ACC-3. Packet Tracer labels Po3 'Altn FWD' in the table even though
+the header names it the root port; this is the same display quirk seen elsewhere.
+
+--- RUN 1 - PING OUTPUT (PC-V40-01 -> 172.16.40.1) ---
+
+C:\>ping -t 172.16.40.1
+
+Pinging 172.16.40.1 with 32 bytes of data:
+
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=10ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=10ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=10ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=10ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.40.1:
+    Packets: Sent = 54, Received = 43, Lost = 11 (21% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 10ms, Average = 1ms
+
+Control-C
+^C
+
+Count: 6 on failover, 5 on restore.
+
+--- RUN 1 - BASELINE, FAILURE AND RESTORE CLI (ACC-3) ---
+
+ACC-3(config)#interface fa0/3
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Desg FWD 12        128.27   P2p
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+Fa0/13           Desg FWD 19        128.13   P2p
+
+ACC-3(config-if)#shutdown
+
+ACC-3(config-if)#
+%LINK-5-CHANGED: Interface FastEthernet0/3, changed state to administratively down
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/3, changed state to down
+do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        43
+             Port        27(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.27   P2p
+Fa0/12           Desg LRN 19        128.12   P2p
+Fa0/13           Desg LRN 19        128.13   P2p
+
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        43
+             Port        27(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.27   P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+Fa0/13           Desg FWD 19        128.13   P2p
+
+ACC-3(config-if)#no shutdown
+
+ACC-3(config-if)#
+%LINK-5-CHANGED: Interface FastEthernet0/3, changed state to up
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/3, changed state to up
+
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Desg FWD 12        128.27   P2p
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/12           Desg BLK 19        128.12   P2p
+Fa0/13           Desg BLK 19        128.13   P2p
+
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Desg FWD 12        128.27   P2p
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+Fa0/13           Desg FWD 19        128.13   P2p
+
+ACC-3(config-if)#
+
+--- RUN 2 - PING OUTPUT (PC-V40-01 -> 172.16.40.1) ---
+
+C:\>ping -t 172.16.40.1
+
+Pinging 172.16.40.1 with 32 bytes of data:
+
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=11ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=10ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=12ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=3ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=4ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.40.1:
+    Packets: Sent = 53, Received = 42, Lost = 11 (21% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 12ms, Average = 1ms
+
+Control-C
+^C
+
+Count: 6 on failover, 5 on restore.
+
+--- RUN 2 - FAILURE AND RESTORE CLI (ACC-3) ---
+
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Desg FWD 12        128.27   P2p
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+Fa0/13           Desg FWD 19        128.13   P2p
+
+ACC-3(config-if)#
+ACC-3(config-if)#shutdown
+
+ACC-3(config-if)#
+%LINK-5-CHANGED: Interface FastEthernet0/3, changed state to administratively down
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/3, changed state to down
+
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        43
+             Port        27(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.27   P2p
+Fa0/12           Desg LRN 19        128.12   P2p
+Fa0/13           Desg LRN 19        128.13   P2p
+
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        43
+             Port        27(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.27   P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+Fa0/13           Desg FWD 19        128.13   P2p
+
+ACC-3(config-if)#no shutdown
+
+ACC-3(config-if)#
+%LINK-5-CHANGED: Interface FastEthernet0/3, changed state to up
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/3, changed state to up
+
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Desg FWD 12        128.27   P2p
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/12           Desg LRN 19        128.12   P2p
+Fa0/13           Desg LRN 19        128.13   P2p
+
+ACC-3(config-if)#
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Desg FWD 12        128.27   P2p
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+Fa0/13           Desg FWD 19        128.13   P2p
+
+ACC-3(config-if)#
+
+--- RUN 3 - PING OUTPUT (PC-V40-01 -> 172.16.40.1) ---
+
+C:\>ping -t 172.16.40.1
+
+Pinging 172.16.40.1 with 32 bytes of data:
+
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=2ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=2ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=10ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.40.1:
+    Packets: Sent = 51, Received = 40, Lost = 11 (22% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 10ms, Average = 0ms
+
+Control-C
+^C
+
+Count: 6 on failover, 5 on restore.
+
+--- RUN 3 - FAILURE AND RESTORE CLI (ACC-3) ---
+
+ACC-3(config-if)#shutdown
+%LINK-5-CHANGED: Interface FastEthernet0/3, changed state to administratively down
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/3, changed state to down
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        43
+             Port        27(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.27   P2p
+Fa0/12           Desg BLK 19        128.12   P2p
+Fa0/13           Desg BLK 19        128.13   P2p
+
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        43
+             Port        27(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.27   P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+Fa0/13           Desg FWD 19        128.13   P2p
+
+ACC-3(config-if)#no shutdown
+%LINK-5-CHANGED: Interface FastEthernet0/3, changed state to up
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/3, changed state to up
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Desg FWD 12        128.27   P2p
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/12           Desg BLK 19        128.12   P2p
+Fa0/13           Desg BLK 19        128.13   P2p
+
+ACC-3(config-if)#do show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Desg FWD 12        128.27   P2p
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+Fa0/13           Desg FWD 19        128.13   P2p

@@ -1,3 +1,8 @@
+NOTE (Dec 4, 2026): superseded by evidence/T-12_C-09_DIST1-Fa0-6_Dec4.txt. The test PC label used here pointed at a
+PC whose traffic did not use the failed link (the PCs were relabeled after the matrix was
+written). The spanning tree captures below are still valid; the lost-ping counts are not.
+Kept for history.
+
 Test: T-12   Scenario: C-09   Tester: Joshua Ciffer   Date: Nov 20, 2026  
 
 Failed element: DIST-1 Fa0/6 (one member of Po3, L2)

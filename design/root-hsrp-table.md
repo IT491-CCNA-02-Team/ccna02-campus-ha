@@ -18,6 +18,14 @@ Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco,
 - Rule: **no root election is ever decided by MAC address.** Every role has its own priority.
 - `show spanning-tree` displays priority + VLAN number (e.g. 20480 on VLAN 10 shows as 20490).
 
+### Why the VLANs are split this way
+
+- **Both switches carry traffic.** With every VLAN rooted on one switch, the other would sit idle and its uplinks would block. Splitting the roots means DIST-1 forwards for VLANs 10 and 30 while DIST-2 forwards for 20 and 40, so both distribution switches and both uplinks from each access switch are in use.
+- **Balanced by access switch, not just by count.** Every access switch carries one VLAN rooted on each distribution switch (ACC-1: 10 and 20, ACC-2: 10 and 30, ACC-3: 30 and 40, ACC-4: 20 and 40), so each one uses both of its uplinks in normal operation.
+- **Management stays on the primary.** VLAN 99 (MGMT) and VLAN 999 (native, no hosts) are rooted on DIST-1 with the first two user VLANs. They carry almost no traffic, so they do not unbalance the split.
+- **Either switch can carry everything.** Each switch is secondary for the other's VLANs, so if one fails the other becomes root and HSRP active for all of them (C-11 and C-12).
+- **The gateway follows the root.** HSRP active is set to the same switch as the STP root for each VLAN (see the rule below), so traffic never detours to reach its gateway (T-08).
+
 ## HSRP
 
 | VLAN | HSRP active (= STP root) | Group | Virtual IP | Active priority | Standby priority | Preempt | Tracked interface / decrement |
@@ -51,10 +59,10 @@ Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco,
 
 | Access switch | VLANs | Server |
 |---|---|---|
-| ACC-1 | 10, 20 | Server-1 (VLAN 10) |
+| ACC-1 | 10, 20 | SRV-01 (VLAN 10) |
 | ACC-2 | 10, 30 | — |
 | ACC-3 | 30, 40 | — |
-| ACC-4 | 20, 40 | Server-2 (VLAN 40) |
+| ACC-4 | 20, 40 | SRV-02 (VLAN 40) |
 
 VLANs 99 and 999 are on all four access switches. Each department VLAN spans two access switches so that every VLAN forms a loop (the DIST-1 ↔ DIST-2 link is Layer 3 and invisible to spanning tree).
 

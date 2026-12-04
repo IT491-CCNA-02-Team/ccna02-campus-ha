@@ -5,7 +5,7 @@ File: Prabhjot's branch .pkt with Po2 and Po5
 Test PC: PC-V30-7 on ACC-3 (old PT name PC6; see naming note below)
 Ping target: 172.16.30.1 (VLAN 30 gateway)
 Failed element: DIST-1 Fa0/6 (one member of Po3)
-Prediction: design/predictions-po2-po5.md, row C-09
+Prediction: experiments/po2-po5/predictions-po2-po5.md, row C-09
 
 RESULTS
 Run 1: 0 lost pings

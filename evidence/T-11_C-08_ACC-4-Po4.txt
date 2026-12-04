@@ -1,3 +1,8 @@
+NOTE (Dec 4, 2026): superseded by evidence/T-11_C-08_ACC-4-Po4_Dec4.txt. The test PC label used here pointed at a
+PC whose traffic did not use the failed link (the PCs were relabeled after the matrix was
+written). The spanning tree captures below are still valid; the lost-ping counts are not.
+Kept for history.
+
 T-11 / C-08 - ACCESS UPLINK FAILURE AND RAPID PVST+ CONVERGENCE
 ======================================================================
 

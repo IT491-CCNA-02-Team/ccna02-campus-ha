@@ -21,6 +21,7 @@ Sponsor: Richard Thompson · PM: Adam Soto
 | `configs/` | A text copy of each switch's settings |
 | `diagrams/` | Pictures of the network |
 | `evidence/` | Screenshots proving each test passed |
+| `experiments/` | Extensions beyond the signed scope. `po2-po5/`: two extra LACP bundles, built and tested as a next step for the design |
 
 ## Rules
 1. **Pull before you start, push when you finish.**
@@ -41,3 +42,22 @@ During the Sprint 3 EtherChannel build, we found that the Packet Tracer 2960 acc
 | Po24 | Po4 | DIST-2 to ACC-4, PAgP | DIST-2 Fa0/7-8, ACC-4 Fa0/2-3 |
 
 Documents written before the build (Sprint 1 to 3 design notes, blocked-port predictions, Sprint 2 evidence) keep the original names as a historical record. Use this table to match them. The design files (root-hsrp-table.md, port-map.md, naming-convention.md, etherchannel-checklist.md, convergence-matrix.md) and all evidence from the Sprint 3 build onward use Po3 and Po4.
+
+## Device names (Dec 4)
+
+On Dec 4 the devices in the .pkt were renamed to match `design/naming-convention.md`, and interface descriptions were added. Only names and descriptions changed; no setting that affects spanning tree, EtherChannel, HSRP or DHCP. Evidence from before Dec 4 uses the old names. Use this table to match them.
+
+| Old name | New name | Where |
+|---|---|---|
+| Distribution SW1, Distribution SW2 | DIST-1, DIST-2 | |
+| Access SW1 to Access SW4 | ACC-1 to ACC-4 | |
+| Upstream router | R-EDGE | |
+| Rogue switch | ROGUE-SW | test device |
+| Server-1, Server-2 | SRV-01, SRV-02 | ACC-1 Fa0/10, ACC-4 Fa0/10 |
+| PC1, PC2, PC3 | PC-V10-01, PC-V10-02, PC-V20-01 | ACC-1 Fa0/11-13 |
+| PC4, PC5, PC6 | PC-V10-03, PC-V30-01, PC-V30-02 | ACC-2 Fa0/11-13 |
+| PC7, PC8, PC9 | PC-V30-03, PC-V40-01, PC-V40-02 | ACC-3 Fa0/11-13 |
+| PC10, PC11, PC12 | PC-V20-02, PC-V20-03, PC-V40-03 | ACC-4 Fa0/11-13 |
+
+The PC labels above are the ones used from about Nov 18 onward. Before that the file used different labels (for example PC6 was on ACC-3), which is why four convergence rows were rerun on Dec 4. See `design/convergence-matrix.md`.
+

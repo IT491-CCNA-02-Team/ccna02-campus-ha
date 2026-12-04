@@ -1,7 +1,10 @@
-R-EDGE#show running-config
-Building configuration...
-
-Current configuration : 789 bytes
+! ==========================================================================
+! R-EDGE  |  CCNA-02 High-Availability Campus Access Layer (IT491 Cisco Team 8)
+! Upstream edge router (ISR 4331). DHCP server for VLANs 10-40 and the HSRP tracked uplink target.
+! Exported from the final Packet Tracer file (show running-config), Dec 4, 2026.
+! Running config equals startup config on this device.
+! Lines starting with "! NOTE" are our annotations; the file still pastes into IOS.
+! ==========================================================================
 !
 version 15.4
 no service timestamps log datetime msec
@@ -14,6 +17,25 @@ hostname R-EDGE
 !
 !
 !
+! NOTE DHCP: .1-.99 reserved in each user VLAN (gateway .1, switches .2/.3, servers). Clients get .100+.
+! NOTE Each pool hands out the HSRP virtual IP as default-router. VLAN 99 has no pool (static only).
+ip dhcp excluded-address 172.16.10.1 172.16.10.99
+ip dhcp excluded-address 172.16.20.1 172.16.20.99
+ip dhcp excluded-address 172.16.30.1 172.16.30.99
+ip dhcp excluded-address 172.16.40.1 172.16.40.99
+!
+ip dhcp pool FACULTY
+ network 172.16.10.0 255.255.255.0
+ default-router 172.16.10.1
+ip dhcp pool STUDENT-LAB
+ network 172.16.20.0 255.255.255.0
+ default-router 172.16.20.1
+ip dhcp pool ADMIN
+ network 172.16.30.0 255.255.255.0
+ default-router 172.16.30.1
+ip dhcp pool LIBRARY
+ network 172.16.40.0 255.255.255.0
+ default-router 172.16.40.1
 !
 !
 !
@@ -41,13 +63,13 @@ spanning-tree mode pvst
 !
 !
 interface GigabitEthernet0/0/0
- description Uplink to DIST-1
+ description TO-DIST-1_UPLINK
  ip address 172.16.255.2 255.255.255.252
  duplex auto
  speed auto
 !
 interface GigabitEthernet0/0/1
- description Uplink to DIST-2
+ description TO-DIST-2_UPLINK
  ip address 172.16.255.6 255.255.255.252
  duplex auto
  speed auto
@@ -59,8 +81,10 @@ interface GigabitEthernet0/0/2
  shutdown
 !
 ip classless
-ip route 172.16.0.0 255.255.0.0 172.16.255.1
-ip route 172.16.0.0 255.255.0.0 172.16.255.5
+!
+! NOTE Two equal static routes back to the campus, one via each distribution switch.
+ip route 172.16.0.0 255.255.0.0 172.16.255.1 
+ip route 172.16.0.0 255.255.0.0 172.16.255.5 
 !
 ip flow-export version 9
 !
