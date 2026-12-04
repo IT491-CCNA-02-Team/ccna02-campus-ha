@@ -5,7 +5,7 @@ File: Prabhjot's branch .pkt with Po2 and Po5
 Test PC: the VLAN 10 PC on ACC-2 (convention name PC-V10-03, old PT name PC4)
 Ping target: 172.16.10.3 (DIST-2's own VLAN 10 address, so the test crosses the predicted change)
 Failed element: DIST-1 Fa0/9 (one member of Po5, the cable added for Po5)
-Prediction: design/predictions-po2-po5.md, row C-16
+Prediction: experiments/po2-po5/predictions-po2-po5.md, row C-16
 
 RESULTS
 Run 1: 0 lost pings
