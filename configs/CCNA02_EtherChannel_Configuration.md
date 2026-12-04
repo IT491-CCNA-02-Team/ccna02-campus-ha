@@ -24,6 +24,8 @@ T-06 showed the risk of the waiting modes: with PAgP set to auto on both ends of
 
 ## DIST-1
 
+The 3560 distribution switches need `switchport trunk encapsulation dot1q` before `switchport mode trunk`; the 2960 access switches only support 802.1Q and do not take that command.
+
 ```cisco
 en
 conf t
@@ -42,6 +44,7 @@ no shutdown
 exit
 interface range fa0/6 - 7
 description TO-ACC-3_Po3
+switchport trunk encapsulation dot1q
 switchport mode trunk
 switchport trunk native vlan 999
 switchport trunk allowed vlan 30,40,99,999
@@ -50,6 +53,7 @@ no shutdown
 exit
 interface port-channel 3
 description TO-ACC-3_Po3
+switchport trunk encapsulation dot1q
 switchport mode trunk
 switchport trunk native vlan 999
 switchport trunk allowed vlan 30,40,99,999
@@ -85,6 +89,7 @@ exit
 
 interface range fa0/7 - 8
  description TO-ACC-4_Po4
+ switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 20,40,99,999
@@ -95,6 +100,7 @@ exit
 
 interface port-channel 4
  description TO-ACC-4_Po4
+ switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 20,40,99,999

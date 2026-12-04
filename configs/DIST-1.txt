@@ -64,7 +64,7 @@ interface Port-channel1
  ip address 172.16.254.1 255.255.255.252
 !
 !
-! NOTE Po3: Layer 2 LACP bundle to ACC-3 (open standard IEEE 802.3ad, our production choice).
+! NOTE Po3: Layer 2 LACP bundle between DIST-1 and ACC-3 (open standard IEEE 802.3ad, our production choice).
 interface Port-channel3
  description TO-ACC-3_Po3
  switchport trunk native vlan 999

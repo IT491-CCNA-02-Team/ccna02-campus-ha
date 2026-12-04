@@ -24,7 +24,7 @@ spanning-tree mode rapid-pvst
 spanning-tree extend system-id
 !
 !
-! NOTE Po3: Layer 2 LACP bundle to ACC-3 (open standard IEEE 802.3ad, our production choice).
+! NOTE Po3: Layer 2 LACP bundle between DIST-1 and ACC-3 (open standard IEEE 802.3ad, our production choice).
 interface Port-channel3
  description TO-DIST-1_Po3
  switchport trunk native vlan 999

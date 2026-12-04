@@ -11,7 +11,7 @@ All figures are Packet Tracer simulation timings. Report the range, not the best
 5. Count the "Request timed out" lines until replies resume. That count is the lost pings for the run.
 6. Restore the element (`no shutdown`, or wait for the reloaded switch to finish booting). For C-13 and C-14, count the restore lost pings separately from the failover lost pings.
 7. Wait until replies are steady and all link lights are green, then repeat. Do 3 runs per row.
-8. Record lost pings per run in your own evidence file. Only Joshua fills in the Run, Range, and Matches? columns below.
+8. Record lost pings per run in your own evidence file. The Test and QA Lead (Joshua) maintains the Run, Range, and Matches? columns below. The Dec 4 reruns of C-05, C-06, C-08 and C-09 were run by Adam (see the note under the matrix).
 
 All figures are Packet Tracer simulation results. Port-channel cost is 12 and FastEthernet cost is 19. "Cost" in the predictions is the switch's root path cost.
 

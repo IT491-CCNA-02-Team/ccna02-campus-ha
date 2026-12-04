@@ -31,7 +31,7 @@ OBSERVED
 Every failure capture shows ACC-4 VLAN 20 root port Fa0/1, cost 57. After restore, Po4 returns as root at cost 12.
 
 WHY THE LOSS IS WHAT IT IS
-Same pattern as C-05 and C-06. DIST-1 VLAN 20 root port is Fa0/8 at cost 31 (Fa0/8 19 + ACC-4 Po4 12); its other path through ACC-1 (Fa0/4) costs 38 and is Altn BLK. Losing Po4 removes the root path of both ACC-4 and DIST-1 at once. Restore (8) is slower than failover and slower than the LACP bundle in C-05: right after "no shutdown" the captures show Po4 as Altn BLK, then Altn FWD, before it becomes Root, so PAgP rebundles first and spanning tree renegotiates on top of it.
+Same pattern as C-05 and C-06. DIST-1 VLAN 20 root port is Fa0/8 at cost 31 (Fa0/8 19 + ACC-4 Po4 12); its other path through ACC-1 (Fa0/4) costs 38 and is Altn BLK. Losing Po4 removes the root path of both ACC-4 and DIST-1 at once. Restore (8) is slower than failover and slower than the LACP bundle in C-05: in Runs 1 and 2, right after "no shutdown", the captures show Po4 as Altn BLK, then Altn FWD, before it becomes Root, so PAgP rebundles first and spanning tree renegotiates on top of it.
 
 --- BASELINE: DIST-1 VLAN 20 (captured before Run 1) ---
 
