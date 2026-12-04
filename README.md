@@ -21,7 +21,7 @@ Sponsor: Richard Thompson · PM: Adam Soto
 | `configs/` | A text copy of each switch's settings |
 | `diagrams/` | Pictures of the network |
 | `evidence/` | Screenshots proving each test passed |
-| `experiments/` | Work we tried but did not ship (Po2/Po5 extra bundles), kept as future work |
+| `experiments/` | Extensions beyond the signed scope. `po2-po5/`: two extra LACP bundles, built and tested as a next step for the design |
 
 ## Rules
 1. **Pull before you start, push when you finish.**

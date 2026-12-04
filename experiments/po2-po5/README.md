@@ -1,6 +1,6 @@
-# Experiment: extra LACP bundles Po2 and Po5
+# Extension: extra LACP bundles Po2 and Po5
 
-**Status: not part of the final design.** The final network is `High-Availability Campus.pkt` in the repo root (the Nov 24 tested build). This folder keeps the Po2/Po5 work as a documented expansion experiment and future-work input.
+**Status: optional extension beyond the signed scope.** The scope is fully met by the final network, `High-Availability Campus.pkt` in the repo root (the Nov 24 tested build). Po2 and Po5 were built afterward to explore how the design grows, and this folder keeps that work, its test results and what we learned as input for the next phase.
 
 ## What changed
 
@@ -13,7 +13,7 @@ Prabhjot added two Layer 2 LACP bundles on Nov 30, 2026:
 
 The scope requires LACP, PAgP and Layer 3 bundles to each appear somewhere. The final design already has all three (Po3, Po4, Po1), so Po2 and Po5 were optional.
 
-## Why we did not adopt it before the Showcase
+## Why it stays an extension for now
 
 - It changes the spanning tree, so about 42 test runs in the final matrix would need redoing.
 - Results compared with the final build:
