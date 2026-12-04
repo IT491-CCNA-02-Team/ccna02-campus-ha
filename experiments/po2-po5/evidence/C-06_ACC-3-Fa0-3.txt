@@ -1,0 +1,210 @@
+T-11-- C-06 - ACCESS UPLINK FAILURE AND RAPID PVST+ CONVERGENCE
+
+
+TEST DETAILS
+Scenario: C-06
+Failed element: ACC-3 Fa0/3 (to DIST-2)
+Test PC: PC7 (matrix)
+Test VLAN: 40
+Ping target: 172.16.40.1
+
+RESULTS / THREE RUNS
+
+Run 1: 6 lost pings
+Run 2: 6 lost pings
+Run 3: 6 lost pings
+Range: 6 to 6
+Matches Adam's predicted root port: Yes (tested access switch)
+
+ADAM'S PREDICTION AND OBSERVED STP
+Original root port: Fa0/3 Root FWD, root path cost 19
+Observed failure-state root port: Po3 Root FWD, root path cost 43
+Predicted recovery path: ACC-3 Po3 -> DIST-1 Fa0/8 -> ACC-4 Fa0/1 -> ACC-4 Po4 -> DIST-2
+
+
+--- BASELINE CLI ---
+
+ACC-3#show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        3 (FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808 (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/12           Desg FWD 19        128.12   P2p
+Fa0/13           Desg FWD 19        128.13   P2p
+Po3              Desg FWD 12        128.27   P2p
+ACC-3#
+
+
+--- RUN 1 - PING OUTPUT ---
+
+Pinging 172.16.40.1 with 32 bytes of data:
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=14ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=13ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=59ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=2ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=17ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=8ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.40.1:
+Packets: Sent = 44, Received = 38, Lost = 6 (14% loss),
+Approximate round trip times in milli-seconds:
+Minimum = 0ms, Maximum = 59ms, Average = 2ms
+
+
+--- RUN 1 - STP / FAILURE CLI ---
+
+ACC-3#show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        43
+             Port        27 (Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808 (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/12           Desg LRN 19        128.12   P2p
+Fa0/13           Desg LRN 19        128.13   P2p
+Po3              Root FWD 12        128.27   P2p
+ACC-3#
+
+
+--- RUN 2 - PING OUTPUT ---
+
+C:\>ping -t 172.16.40.1
+Pinging 172.16.40.1 with 32 bytes of data:
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=8ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.40.1:
+Packets: Sent = 17, Received = 11, Lost = 6 (36% loss),
+Approximate round trip times in milli-seconds:
+Minimum = 0ms, Maximum = 8ms, Average = 0ms
+
+
+--- RUN 3 - PING OUTPUT ---
+
+C:\>ping -t 172.16.40.1
+Pinging 172.16.40.1 with 32 bytes of data:
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=9ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.40.1: bytes=32 time=5ms TTL=255
+
+Ping statistics for 172.16.40.1:
+Packets: Sent = 21, Received = 15, Lost = 6 (29% loss),
+Approximate round trip times in milli-seconds:
+Minimum = 0ms, Maximum = 9ms, Average = 0ms
+
+
+--- AFTER RESTORATION CLI ---
+
+ACC-3#show spanning-tree vlan 40
+VLAN0040
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20520
+             Address     0005.5ED0.BC54
+             Cost        19
+             Port        3 (FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808 (priority 32768 sys-id-ext 40)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/12           Desg BLK 19        128.12   P2p
+Fa0/13           Desg BLK 19        128.13   P2p
+Po3              Desg FWD 12        128.27   P2p
+ACC-3#

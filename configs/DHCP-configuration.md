@@ -21,20 +21,20 @@ End devices get their addresses automatically. R-EDGE is the central DHCP server
 
 | Device | Switch | VLAN | Addressing |
 |---|---|---|---|
-| Server-1 | ACC-1 | 10 | Static 172.16.10.10, gateway 172.16.10.1 |
-| PC1 | ACC-1 | 10 | DHCP |
-| PC2 | ACC-1 | 10 | DHCP |
-| PC3 | ACC-1 | 20 | DHCP |
-| PC4 | ACC-2 | 10 | DHCP |
-| PC0 | ACC-2 | 30 | DHCP |
-| PC5 | ACC-2 | 30 | DHCP |
-| PC6 | ACC-3 | 30 | DHCP |
-| PC7 | ACC-3 | 40 | DHCP |
-| PC8 | ACC-3 | 40 | DHCP |
-| Server-2 | ACC-4 | 40 | Static 172.16.40.10, gateway 172.16.40.1 |
-| PC9 | ACC-4 | 20 | DHCP |
-| PC10 | ACC-4 | 20 | DHCP |
-| PC11 | ACC-4 | 40 | DHCP |
+| SRV-01 | ACC-1 | 10 | Static 172.16.10.10, gateway 172.16.10.1 |
+| PC-V10-01 | ACC-1 | 10 | DHCP |
+| PC-V10-02 | ACC-1 | 10 | DHCP |
+| PC-V20-01 | ACC-1 | 20 | DHCP |
+| PC-V10-03 | ACC-2 | 10 | DHCP |
+| PC-V30-01 | ACC-2 | 30 | DHCP |
+| PC-V30-02 | ACC-2 | 30 | DHCP |
+| PC-V30-03 | ACC-3 | 30 | DHCP |
+| PC-V40-01 | ACC-3 | 40 | DHCP |
+| PC-V40-02 | ACC-3 | 40 | DHCP |
+| SRV-02 | ACC-4 | 40 | Static 172.16.40.10, gateway 172.16.40.1 |
+| PC-V20-02 | ACC-4 | 20 | DHCP |
+| PC-V20-03 | ACC-4 | 20 | DHCP |
+| PC-V40-03 | ACC-4 | 40 | DHCP |
 
 The servers are static because the convergence matrix uses them as fixed ping targets.
 

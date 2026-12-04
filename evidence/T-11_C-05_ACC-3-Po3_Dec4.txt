@@ -1,0 +1,381 @@
+T-11 -- C-05 - ACCESS UPLINK FAILURE (BUNDLE) - RERUN DEC 4, 2026
+
+WHY THIS RERUN
+The original C-05 runs (Nov 21-23) used the matrix's test PC label. The matrix was written
+against the Nov 13 PC labels; the PCs were relabeled around Nov 18, so the label pointed at a
+PC whose traffic did not use the failed link. This rerun uses a PC on the affected switch,
+named by the Dec 4 naming convention. The original file is kept for history.
+
+TEST DETAILS
+Scenario: C-05
+Failed element: ACC-3 Po3 (Fa0/1 and Fa0/2, to DIST-1), failed with "interface range fa0/1 - 2" then "shutdown" on ACC-3
+Test PC: PC-V30-03 (ACC-3 Fa0/11, VLAN 30)
+Ping target: 172.16.30.1 (VLAN 30 gateway, HSRP active DIST-1)
+File: final High-Availability Campus.pkt (Nov 24 tested build with Dec 4 naming), scratch copy, not saved
+Tester: Adam Soto
+Method: convergence-matrix.md test method. Continuous ping, fail the element, capture spanning
+tree during the failure, restore with the ping still running. Lost pings are counted from the
+"Request timed out" lines, failover and restore separately.
+
+RESULTS / THREE RUNS
+Run 1: failover 6 lost, restore 1 lost
+Run 2: failover 6 lost, restore not measured (ping stopped before restore) lost
+Run 3: failover 5 lost, restore 5 lost
+Range: failover 5-6, restore 1-5
+Matches predicted recovery path: Yes
+
+PREDICTION
+ACC-3 root port moves from Po3 to Fa0/3, cost 12 to 57 (matrix prediction). DIST-2 also loses its VLAN 30 root port (Fa0/6, through ACC-3) and moves to Fa0/5.
+
+OBSERVED
+Every failure capture shows ACC-3 VLAN 30 root port Fa0/3, cost 57. After restore, Po3 is root again at cost 12.
+
+WHY THE LOSS IS WHAT IT IS
+Before the failure ACC-3 Fa0/3 was Desg FWD, not Altn: DIST-2 reaches the VLAN 30 root (DIST-1) through ACC-3 (DIST-2 Fa0/6, ACC-3, Po3). Losing Po3 removes the root path of both ACC-3 and DIST-2 at once, so there is no pre-built alternate port and both switches must renegotiate before Fa0/3 can carry traffic. Restore costs pings too because the tree moves back to the cheaper bundle.
+
+--- RUN 1 - PING OUTPUT (PC-V30-03 -> 172.16.30.1) ---
+
+C:\>ping -t 172.16.30.1
+
+Pinging 172.16.30.1 with 32 bytes of data:
+
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=6ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=4ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Request timed out.
+
+Ping statistics for 172.16.30.1:
+    Packets: Sent = 50, Received = 43, Lost = 7 (14% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 6ms, Average = 0ms
+
+Control-C
+^C
+
+--- RUN 1 - BASELINE, FAILURE AND RESTORE CLI (ACC-3) ---
+
+ACC-3#show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        12
+             Port        27(Port-channel3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798  (priority 32768 sys-id-ext 30)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.27   P2p
+Fa0/3            Desg FWD 19        128.3    P2p
+Fa0/11           Desg FWD 19        128.11   P2p
+
+ACC-3#configure terminal
+ACC-3(config)#interface range fa0/1 - 2
+ACC-3(config-if-range)#shutdown
+%LINK-5-CHANGED: Interface FastEthernet0/1, changed state to administratively down
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/1, changed state to down
+%LINK-5-CHANGED: Interface FastEthernet0/2, changed state to administratively down
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/2, changed state to down
+%LINK-3-UPDOWN: Interface Port-channel3, changed state to down
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel3, changed state to down
+ACC-3(config-if-range)#do show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        57
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798  (priority 32768 sys-id-ext 30)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/11           Desg BLK 19        128.11   P2p
+
+ACC-3(config-if-range)#do show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        57
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798  (priority 32768 sys-id-ext 30)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/11           Desg FWD 19        128.11   P2p
+
+ACC-3(config-if-range)#no shutdown
+%LINK-5-CHANGED: Interface FastEthernet0/1, changed state to up
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/1, changed state to up
+%LINK-5-CHANGED: Interface FastEthernet0/2, changed state to up
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/2, changed state to up
+%LINK-5-CHANGED: Interface Port-channel3, changed state to up
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel3, changed state to up
+
+--- RUN 2 - PING OUTPUT (PC-V30-03 -> 172.16.30.1) ---
+
+C:\>ping -t 172.16.30.1
+
+Pinging 172.16.30.1 with 32 bytes of data:
+
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=11ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=9ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.30.1:
+    Packets: Sent = 26, Received = 20, Lost = 6 (24% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 11ms, Average = 1ms
+
+Control-C
+^C
+
+Note: the ping was stopped before Po3 was restored, so Run 2 measures failover only.
+
+--- RUN 2 - FAILURE CLI (ACC-3) ---
+
+ACC-3(config-if-range)#shutdown
+%LINK-5-CHANGED: Interface FastEthernet0/1, changed state to administratively down
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/1, changed state to down
+%LINK-5-CHANGED: Interface FastEthernet0/2, changed state to administratively down
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/2, changed state to down
+%LINK-3-UPDOWN: Interface Port-channel3, changed state to down
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel3, changed state to down
+ACC-3(config-if-range)#do show spanning-tree vlan 30
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        57
+             Port        3(FastEthernet0/3)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798  (priority 32768 sys-id-ext 30)
+             Address     0005.5EC9.310B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/11           Desg FWD 19        128.11   P2p
+
+--- RUN 3 - PING OUTPUT (PC-V30-03 -> 172.16.30.1) ---
+
+Sequence on ACC-3 during this ping: no shutdown (finishing Run 2's restore, at the
+start of the ping), shutdown, two STP captures, no shutdown, STP capture.
+
+C:\>ping -t 172.16.30.1
+
+Pinging 172.16.30.1 with 32 bytes of data:
+
+Request timed out.
+Request timed out.
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=10ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=10ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=8ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time=1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+Reply from 172.16.30.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 172.16.30.1:
+    Packets: Sent = 58, Received = 46, Lost = 12 (21% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 10ms, Average = 0ms
+
+Control-C
+^C
+
+Count: 2 at the start (Run 2's restore and/or ARP warm-up, not counted),
+5 on failover, 5 on restore.
+
+--- RUN 3 - FAILURE AND RESTORE CLI (ACC-3) ---
+
+ACC-3(config-if-range)#no shutdown
+%LINK-5-CHANGED: Interface Port-channel3, changed state to up
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel3, changed state to up
+ACC-3(config-if-range)#shutdown
+%LINK-5-CHANGED: Interface FastEthernet0/1, changed state to administratively down
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/1, changed state to down
+%LINK-5-CHANGED: Interface FastEthernet0/2, changed state to administratively down
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/2, changed state to down
+%LINK-3-UPDOWN: Interface Port-channel3, changed state to down
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel3, changed state to down
+ACC-3(config-if-range)#do show spanning-tree vlan 30
+VLAN0030
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        57
+             Port        3(FastEthernet0/3)
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/11           Desg BLK 19        128.11   P2p
+
+ACC-3(config-if-range)#do show spanning-tree vlan 30
+VLAN0030
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        57
+             Port        3(FastEthernet0/3)
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/3            Root FWD 19        128.3    P2p
+Fa0/11           Desg FWD 19        128.11   P2p
+
+ACC-3(config-if-range)#no shutdown
+%LINK-5-CHANGED: Interface FastEthernet0/1, changed state to up
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/1, changed state to up
+%LINK-5-CHANGED: Interface FastEthernet0/2, changed state to up
+%LINEPROTO-5-UPDOWN: Line protocol on Interface FastEthernet0/2, changed state to up
+%LINK-5-CHANGED: Interface Port-channel3, changed state to up
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel3, changed state to up
+ACC-3(config-if-range)#do show spanning-tree vlan 30
+VLAN0030
+  Root ID    Priority    20510
+             Address     0001.C765.9561
+             Cost        12
+             Port        27(Port-channel3)
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Po3              Root FWD 12        128.27   P2p
+Fa0/3            Desg FWD 19        128.3    P2p
+Fa0/11           Desg FWD 19        128.11   P2p
+
+(Repeated lines Hello Time, Bridge ID, and Aging Time are unchanged from Run 1 and omitted.)

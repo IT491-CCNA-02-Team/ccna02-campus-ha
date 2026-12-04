@@ -1,6 +1,10 @@
-Building configuration...
-
-Current configuration : 1826 bytes
+! ==========================================================================
+! ACC-1  |  CCNA-02 High-Availability Campus Access Layer (IT491 Cisco Team 8)
+! Access switch (Catalyst 2960). VLANs 10 and 20. Dual-homed: Fa0/1 to DIST-1, Fa0/2 to DIST-2.
+! Exported from the final Packet Tracer file (show running-config), Dec 4, 2026.
+! Running config equals startup config on this device.
+! Lines starting with "! NOTE" are our annotations; the file still pastes into IOS.
+! ==========================================================================
 !
 version 15.0
 no service timestamps log datetime msec
@@ -14,15 +18,22 @@ hostname ACC-1
 !
 !
 !
+!
+! NOTE Rapid PVST+: one spanning tree per VLAN, so each VLAN can have its own root.
 spanning-tree mode rapid-pvst
 spanning-tree extend system-id
 !
 interface FastEthernet0/1
+ description TO-DIST-1_Fa0/4
  switchport trunk native vlan 999
+!
+! NOTE Trunks: native VLAN 999 (unused, no hosts) on both ends. Allowed list is pruned to only
+! NOTE the user VLANs behind that link plus 99 (MGMT) and 999, so no VLAN floods where it has no users.
  switchport trunk allowed vlan 10,20,99,999
  switchport mode trunk
 !
 interface FastEthernet0/2
+ description TO-DIST-2_Fa0/4
  switchport trunk native vlan 999
  switchport trunk allowed vlan 10,20,99,999
  switchport mode trunk
@@ -42,24 +53,30 @@ interface FastEthernet0/8
 interface FastEthernet0/9
 !
 interface FastEthernet0/10
+ description TO-SRV-01
  switchport access vlan 10
  switchport mode access
  spanning-tree portfast
  spanning-tree bpduguard enable
+! NOTE End-device port: PortFast forwards immediately, BPDU Guard err-disables the port
+! NOTE if a switch is plugged in (T-13). Recovery: shutdown then no shutdown after removing it.
 !
 interface FastEthernet0/11
+ description TO-PC-V10-01
  switchport access vlan 10
  switchport mode access
  spanning-tree portfast
  spanning-tree bpduguard enable
 !
 interface FastEthernet0/12
+ description TO-PC-V10-02
  switchport access vlan 10
  switchport mode access
  spanning-tree portfast
  spanning-tree bpduguard enable
 !
 interface FastEthernet0/13
+ description TO-PC-V20-01
  switchport access vlan 20
  switchport mode access
  spanning-tree portfast
@@ -90,6 +107,8 @@ interface FastEthernet0/24
  switchport access vlan 10
  switchport mode access
  spanning-tree guard root
+! NOTE Fa0/24 is reserved for a downstream switch. Root Guard blocks it (root-inconsistent)
+! NOTE if that switch claims to be root (T-14), protecting the DIST-1/DIST-2 root placement.
 !
 interface GigabitEthernet0/1
 !

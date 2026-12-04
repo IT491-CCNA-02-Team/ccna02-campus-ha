@@ -1,7 +1,10 @@
-DIST-2#show running-config
-Building configuration...
-
-Current configuration : 3604 bytes
+! ==========================================================================
+! DIST-2  |  CCNA-02 High-Availability Campus Access Layer (IT491 Cisco Team 8)
+! Distribution switch (Catalyst 3560). STP root and HSRP active for VLANs 20 and 40. Secondary for 10, 30, 99 and 999.
+! Exported from the final Packet Tracer file (show running-config), Dec 4, 2026.
+! Running config equals startup config on this device.
+! Lines starting with "! NOTE" are our annotations; the file still pastes into IOS.
+! ==========================================================================
 !
 version 12.2(37)SE1
 no service timestamps log datetime msec
@@ -17,6 +20,8 @@ no profinet
 !
 !
 !
+!
+! NOTE ip routing: the distribution switches route between VLANs (SVIs) and toward R-EDGE.
 ip routing
 !
 !
@@ -33,8 +38,16 @@ ip routing
 !
 !
 !
+!
+! NOTE Rapid PVST+: one spanning tree per VLAN, so each VLAN can have its own root.
 spanning-tree mode rapid-pvst
+!
+! NOTE Primary root for VLANs 20,40. Fixed value (not "root primary") so it is predictable.
+! NOTE Priority ladder: 20480 primary, 24576 secondary, 28672 reserved for a future third
+! NOTE distribution switch, 32768 (default) on access switches so they never become root.
 spanning-tree vlan 20,40 priority 20480
+!
+! NOTE Secondary root for VLANs 10,30,99,999: takes over only if the primary fails.
 spanning-tree vlan 10,30,99,999 priority 24576
 !
 !
@@ -42,14 +55,24 @@ spanning-tree vlan 10,30,99,999 priority 24576
 !
 !
 !
+!
+! NOTE Po1: Layer 3 LACP bundle between the distribution pair (/30). Routed, so it is outside
+! NOTE spanning tree and never blocks.
 interface Port-channel1
  description TO-DIST-1_Po1
  no switchport
  ip address 172.16.254.2 255.255.255.252
 !
+!
+! NOTE Po4: Layer 2 PAgP bundle to ACC-4 (Cisco proprietary; included to compare with LACP
+! NOTE and for the T-06 deliberate mismatch test).
+! NOTE Port-channel numbers stay at 1-6 because Packet Tracer 2960s reject higher groups.
 interface Port-channel4
  description TO-ACC-4_Po4
  switchport trunk native vlan 999
+!
+! NOTE Trunks: native VLAN 999 (unused, no hosts) on both ends. Allowed list is pruned to only
+! NOTE the user VLANs behind that link plus 99 (MGMT) and 999, so no VLAN floods where it has no users.
  switchport trunk allowed vlan 20,40,99,999
  switchport trunk encapsulation dot1q
  switchport mode trunk
@@ -73,18 +96,21 @@ interface FastEthernet0/2
 interface FastEthernet0/3
 !
 interface FastEthernet0/4
+ description TO-ACC-1_Fa0/2
  switchport trunk native vlan 999
  switchport trunk allowed vlan 10,20,99,999
  switchport trunk encapsulation dot1q
  switchport mode trunk
 !
 interface FastEthernet0/5
+ description TO-ACC-2_Fa0/2
  switchport trunk native vlan 999
  switchport trunk allowed vlan 10,30,99,999
  switchport trunk encapsulation dot1q
  switchport mode trunk
 !
 interface FastEthernet0/6
+ description TO-ACC-3_Fa0/3
  switchport trunk native vlan 999
  switchport trunk allowed vlan 30,40,99,999
  switchport trunk encapsulation dot1q
@@ -96,6 +122,9 @@ interface FastEthernet0/7
  switchport trunk allowed vlan 20,40,99,999
  switchport trunk encapsulation dot1q
  switchport mode trunk
+!
+! NOTE desirable = this side starts PAgP negotiation. T-06 set both ends to auto: neither side
+! NOTE starts, the bundle stays down (SD) and members run alone (I).
  channel-group 4 mode desirable
 !
 interface FastEthernet0/8
@@ -139,6 +168,7 @@ interface FastEthernet0/23
 interface FastEthernet0/24
 !
 interface GigabitEthernet0/1
+ description TO-R-EDGE_UPLINK
  no switchport
  ip address 172.16.255.5 255.255.255.252
  duplex auto
@@ -150,9 +180,18 @@ interface Vlan1
  no ip address
  shutdown
 !
+!
+! NOTE HSRP: virtual gateway .1, DIST-1 .2, DIST-2 .3. The HSRP active switch for each VLAN is the
+! NOTE same switch as that VLAN's STP root, so traffic reaches its gateway with no detour (T-08).
+! NOTE priority 105 on the active side, 100 (default) on standby. preempt takes the role back after
+! NOTE recovery. track Gi0/1 subtracts 10 if the uplink to R-EDGE fails: 105 drops to 95, below the
+! NOTE standby's 100, so it fails over. Packet Tracer does not accept a custom decrement, which is
+! NOTE why we use 105 and not 110 (110 - 10 = 100 would tie and not fail over). Retested in T-10.
+! NOTE ip helper-address relays DHCP requests to R-EDGE, so DHCP survives either switch failing.
 interface Vlan10
  mac-address 0005.5ed0.bc01
  ip address 172.16.10.3 255.255.255.0
+ ip helper-address 172.16.255.6
  standby 10 ip 172.16.10.1
  standby 10 preempt
  standby 10 track GigabitEthernet0/1
@@ -160,6 +199,7 @@ interface Vlan10
 interface Vlan20
  mac-address 0005.5ed0.bc02
  ip address 172.16.20.3 255.255.255.0
+ ip helper-address 172.16.255.6
  standby 20 ip 172.16.20.1
  standby 20 priority 105
  standby 20 preempt
@@ -168,6 +208,7 @@ interface Vlan20
 interface Vlan30
  mac-address 0005.5ed0.bc03
  ip address 172.16.30.3 255.255.255.0
+ ip helper-address 172.16.255.6
  standby 30 ip 172.16.30.1
  standby 30 preempt
  standby 30 track GigabitEthernet0/1
@@ -175,6 +216,7 @@ interface Vlan30
 interface Vlan40
  mac-address 0005.5ed0.bc04
  ip address 172.16.40.3 255.255.255.0
+ ip helper-address 172.16.255.6
  standby 40 ip 172.16.40.1
  standby 40 priority 105
  standby 40 preempt
@@ -188,7 +230,9 @@ interface Vlan99
  standby 99 track GigabitEthernet0/1
 !
 ip classless
-ip route 0.0.0.0 0.0.0.0 172.16.255.6
+!
+! NOTE Default route to R-EDGE. Static only: routing protocols are out of scope.
+ip route 0.0.0.0 0.0.0.0 172.16.255.6 
 !
 ip flow-export version 9
 !
