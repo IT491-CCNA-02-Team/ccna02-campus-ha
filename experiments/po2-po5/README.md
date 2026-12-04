@@ -49,4 +49,4 @@ C-05 to C-08 here used the matrix's old PC labels ("PC6 (matrix)", "PC9 (matrix)
 
 ## Future work
 
-Adding more bundles is a reasonable next step on real hardware, where member failure and path cost behave as IEEE 802.1D/802.1w specify. It would need fresh predictions and a full matrix rerun, which is exactly what this experiment showed.
+Adding more bundles is a reasonable next step on real hardware, where we would expect member failures and path costs to follow the IEEE 802.1w rules more closely than Packet Tracer does. It would need fresh predictions and a full matrix rerun, which is exactly what this extension showed.

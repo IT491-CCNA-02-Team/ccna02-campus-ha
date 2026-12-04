@@ -2,7 +2,7 @@
 
 Predicted before testing, Dec 2, 2026. Adds Po2 (DIST-2 Fa0/4 + Fa0/9 to ACC-1 Fa0/2-3, LACP) and Po5 (DIST-1 Fa0/5 + Fa0/9 to ACC-2 Fa0/1 + Fa0/3, LACP) to the topology tested through Nov 24. Everything else (priorities, HSRP, Po1, Po3, Po4) is unchanged.
 
-Same method and rules as design/blocked-port-predictions.md: port-channel cost 12, FastEthernet cost 19, a bundle with one member down costs 19. Ties go to the lowest sender bridge ID (ACC-3 < ACC-2 < ACC-1 < ACC-4). Device names are the convention names, with the old Packet Tracer name in brackets.
+Same method and rules as design/blocked-port-predictions.md: port-channel cost 12, FastEthernet cost 19, a bundle with one member down costs 19. Ties go to the lowest sender bridge ID (ACC-3 < ACC-2 < ACC-1 < ACC-4). Device names are the convention names, with the matrix's original (Nov 13) PC label in parentheses; see the root README for how labels changed.
 
 ## Baseline (T-03, T-05)
 

@@ -1,6 +1,6 @@
 # CCNA-02: High-Availability Campus Network
 
-NJIT Capstone, Fall 2026, Cisco Track. We're building a campus network in Packet Tracer where every backup link is planned on purpose, and proving it recovers on its own when something breaks.
+NJIT Capstone, Fall 2026, Cisco Track. We built a campus network in Packet Tracer where every backup link is planned on purpose, and proved it recovers on its own when something breaks.
 
 Sponsor: Richard Thompson · PM: Adam Soto
 
@@ -18,9 +18,9 @@ Sponsor: Richard Thompson · PM: Adam Soto
 |---|---|
 | `High-Availability Campus.pkt` | The network itself |
 | `design/` | Our plans: root table, predictions, port map, naming, test plan |
-| `configs/` | A text copy of each switch's settings |
+| `configs/` | A text copy of each switch's and the router's settings, annotated |
 | `diagrams/` | Pictures of the network |
-| `evidence/` | Screenshots proving each test passed |
+| `evidence/` | CLI captures and screenshots proving each test passed |
 | `experiments/` | Extensions beyond the signed scope. `po2-po5/`: two extra LACP bundles, built and tested as a next step for the design |
 
 ## Rules
@@ -41,11 +41,11 @@ During the Sprint 3 EtherChannel build, we found that the Packet Tracer 2960 acc
 | Po13 | Po3 | DIST-1 to ACC-3, LACP | DIST-1 Fa0/6-7, ACC-3 Fa0/1-2 |
 | Po24 | Po4 | DIST-2 to ACC-4, PAgP | DIST-2 Fa0/7-8, ACC-4 Fa0/2-3 |
 
-Documents written before the build (Sprint 1 to 3 design notes, blocked-port predictions, Sprint 2 evidence) keep the original names as a historical record. Use this table to match them. The design files (root-hsrp-table.md, port-map.md, naming-convention.md, etherchannel-checklist.md, convergence-matrix.md) and all evidence from the Sprint 3 build onward use Po3 and Po4.
+Documents written before the build (Sprint 1 to 3 design notes, blocked-port predictions, Sprint 2 evidence) keep the original names as a historical record. Use this table to match them. The design files (root-hsrp-table.md, port-map.md, naming-convention.md, EtherChannel-Checklist.md, convergence-matrix.md) and all evidence from the Sprint 3 build onward use Po3 and Po4.
 
 ## Device names (Dec 4)
 
-On Dec 4 the devices in the .pkt were renamed to match `design/naming-convention.md`, and interface descriptions were added. Only names and descriptions changed; no setting that affects spanning tree, EtherChannel, HSRP or DHCP. Evidence from before Dec 4 uses the old names. Use this table to match them.
+On Dec 4 the devices in the .pkt were renamed to match `design/naming-convention.md`, and interface descriptions were added. Only names and descriptions changed, plus removing an empty, unused `router rip` line from R-EDGE (routing protocols are out of scope); no setting that affects spanning tree, EtherChannel, HSRP or DHCP changed. Evidence from before Dec 4 uses the old names. Use this table to match them.
 
 | Old name | New name | Where |
 |---|---|---|

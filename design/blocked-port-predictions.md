@@ -4,7 +4,7 @@ Author: Adam Soto, Oct 10, 2026. Status: predictions approved with the signed sc
 
 These predict the **Sprint 2 state** (priorities configured, before EtherChannel bundling).
 Observed columns come from `show spanning-tree` on all six switches after Rapid PVST+ and root priorities were configured (files `evidence/T-02-03_<switch>_spanning-tree.txt`). Any mismatch needs a root-cause explanation (test T-03).
-Post-bundle predictions (Po13, Po24) will be redone in Sprint 3 before the EtherChannel build.
+Post-bundle predictions (Po13, Po24) were redone in Sprint 3 before the EtherChannel build; see the Sprint 3 section below.
 
 ## Inputs used
 
@@ -142,7 +142,7 @@ Evidence: `evidence/T-03_ACC-4_VLAN99_divergence-before-fix.txt`, `evidence/T-02
 
 ## Note for Sprint 3
 
-ACC-3 Fa0/2 blocks only because it is a parallel cable to DIST-1. After Po13 (and Po24 on ACC-4) are bundled, STP sees one logical link and these blocks should disappear. Predictions for the bundled state will be redone before the EtherChannel build.
+ACC-3 Fa0/2 blocks only because it is a parallel cable to DIST-1. After Po13 (and Po24 on ACC-4) are bundled, STP sees one logical link and these blocks should disappear. Predictions for the bundled state were redone before the EtherChannel build (Sprint 3 section below).
 
 ---
 
