@@ -22,7 +22,7 @@ Status: **STP design complete (Adam, Oct 10, 2026). HSRP design complete (Marco,
 
 - **Both switches carry traffic.** With every VLAN rooted on one switch, the other would sit idle and its uplinks would block. Splitting the roots means DIST-1 forwards for VLANs 10 and 30 while DIST-2 forwards for 20 and 40, so both distribution switches and both uplinks from each access switch are in use.
 - **Balanced by access switch, not just by count.** Every access switch carries one VLAN rooted on each distribution switch (ACC-1: 10 and 20, ACC-2: 10 and 30, ACC-3: 30 and 40, ACC-4: 20 and 40), so each one uses both of its uplinks in normal operation.
-- **Management stays on the primary.** VLAN 99 (MGMT) and VLAN 999 (native, no hosts) are rooted on DIST-1 with the first two user VLANs. They carry almost no traffic, so they do not unbalance the split.
+- **Management stays on the primary.** VLAN 99 (MGMT) and VLAN 999 (native, no hosts) are rooted on DIST-1 alongside VLANs 10 and 30. They carry almost no traffic, so they do not unbalance the split.
 - **Either switch can carry everything.** Each switch is secondary for the other's VLANs, so if one fails the other becomes root and HSRP active for all of them (C-11 and C-12).
 - **The gateway follows the root.** HSRP active is set to the same switch as the STP root for each VLAN (see the rule below), so traffic never detours to reach its gateway (T-08).
 

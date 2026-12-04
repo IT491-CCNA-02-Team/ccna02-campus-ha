@@ -21,6 +21,7 @@ Sponsor: Richard Thompson · PM: Adam Soto
 | `configs/` | A text copy of each switch's and the router's settings, annotated |
 | `diagrams/` | Pictures of the network |
 | `evidence/` | CLI captures and screenshots proving each test passed |
+| `image.png` | Our first topology screenshot (Oct 8), kept as a record of where the build started. It predates the bundles and uses the old device names |
 | `experiments/` | Extensions beyond the signed scope. `po2-po5/`: two extra LACP bundles, built and tested as a next step for the design |
 
 ## Rules

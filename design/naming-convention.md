@@ -20,7 +20,7 @@
 Po3 and Po4 were Po13 and Po24 before the Sprint 3 build. Packet Tracer 2960s only accept channel-group 1 to 6. See the root README.
 
 ## Interface descriptions
-`TO-<neighbor>_<Po or port>`, e.g. `TO-DIST-1_Po3`, `TO-PC-V10-01`, `TO-R-EDGE_UPLINK`
+`TO-<neighbor>_<Po or port>`, e.g. `TO-DIST-1_Po3`, `TO-PC-V10-01`, `TO-R-EDGE_UPLINK`. On a single cable, the port is the neighbor's port (DIST-1 Fa0/4 is `TO-ACC-1_Fa0/1`). Ports reserved for tests are named for their job instead: `TEST-BPDUGUARD` (ACC-2 Fa0/20) and `DOWNSTREAM-ROOTGUARD` (Fa0/24 on every access switch).
 
 ## VLANs
 | ID | Name |
